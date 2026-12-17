@@ -1,0 +1,56 @@
+import { formatMoney, shortDate } from '../../lib/money'
+import { useDeleteTransaction } from './api'
+import type { Transaction } from './api'
+import { categoryColor } from './categories'
+
+export function TransactionList({ items }: { items: Transaction[] }) {
+  const remove = useDeleteTransaction()
+
+  return (
+    <section
+      aria-labelledby="transactions"
+      className="rounded-xl border border-slate-200 bg-white p-5"
+    >
+      <h2 id="transactions" className="text-sm font-semibold text-slate-900">
+        Lançamentos
+      </h2>
+      {items.length === 0 ? (
+        <p className="mt-4 text-sm text-slate-500">Nenhum lançamento neste mês.</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-slate-100">
+          {items.map((t) => {
+            const income = t.type === 'INCOME'
+            return (
+              <li key={t.id} className="flex items-center gap-3 py-2.5">
+                <span className="w-11 text-xs tabular-nums text-slate-400">
+                  {shortDate(t.date)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-slate-800">{t.description}</p>
+                  <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
+                    <span className={`size-2 rounded-full ${categoryColor(t.category)}`} />
+                    {t.categoryLabel}
+                  </span>
+                </div>
+                <span
+                  className={`text-sm font-semibold tabular-nums ${income ? 'text-emerald-600' : 'text-rose-600'}`}
+                >
+                  {income ? '+' : '−'} {formatMoney(t.amount)}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Excluir ${t.description}`}
+                  disabled={remove.isPending}
+                  onClick={() => remove.mutate(t.id)}
+                  className="rounded-md px-2 py-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                >
+                  ✕
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
