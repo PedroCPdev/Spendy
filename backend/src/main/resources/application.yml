@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: gastos
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/gastos}
+    username: ${DATABASE_USERNAME:gastos}
+    password: ${DATABASE_PASSWORD:gastos}
+    hikari:
+      # Neon free suspende o compute ocioso; não segurar conexões abertas (AD-002).
+      minimum-idle: 0
+      maximum-pool-size: 5
+      idle-timeout: 60000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt-secret: ${JWT_SECRET:}
+  jwt-ttl: 7d
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
