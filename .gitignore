@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+
+# pedro-harness
+.claude/settings.local.json
+.claude/.harness-state.json
+.specs/**/evidencias/*.png
+.specs/**/evidencias/*.jpg
+.env
+.env.*
+!.env.example

@@ -1,0 +1,65 @@
+# Estado
+
+**Última Atualização:** 2026-12-17
+**Trabalho Atual:** controle-gastos
+
+---
+
+## Decisões Recentes (Últimos 60 dias)
+
+### AD-001: API Java no Render, front na Vercel (2026-12-17)
+
+**Decisão:** React + Vite na Vercel; Spring Boot em container Docker no Render (free).
+**Razão:** o usuário quis Java; a Vercel só executa Node, Python, Go e Ruby.
+**Trade-off:** dois deploys em vez de um; o Render free dorme após 15 min sem tráfego.
+**Impacto:** CORS configurado por `FRONTEND_URL`; keepalive agendado no GitHub Actions.
+
+### AD-002: Postgres Neon (2026-12-17)
+
+**Decisão:** PostgreSQL no Neon, migrations com Flyway.
+**Razão:** relacional facilita somas por categoria; plano gratuito.
+**Trade-off:** o Neon free suspende o compute após 5 min ocioso (cold start de ~1 s).
+**Impacto:** o ping usa `/api/ping`, que não toca o banco, para não gastar horas de compute do Neon. Pool Hikari com `minimum-idle: 0` para liberar conexões.
+
+### AD-003: Login com JWT próprio (2026-12-17)
+
+**Decisão:** cadastro e login por e-mail/senha (BCrypt), token JWT HS256 assinado pela API, validado pelo resource server do Spring Security.
+**Razão:** sem dependência de provedor externo, cabe no plano gratuito.
+**Trade-off:** token guardado no `localStorage`, exposto a XSS; sem refresh token (expira em 7 dias).
+**Impacto:** variável `JWT_SECRET` obrigatória com no mínimo 32 bytes.
+
+### AD-004: oxlint no lugar de ESLint (2026-12-17)
+
+**Decisão:** manter o oxlint que o template do Vite 8 já traz.
+**Razão:** o scaffold oficial passou a usar oxlint; trocar só adiciona dependências.
+**Impacto:** diverge da skill `stack-react-vite` (registrar no nova-stack).
+
+---
+
+## Bloqueios Ativos
+
+Nenhum.
+
+---
+
+## Lições Aprendidas
+
+---
+
+## Tarefas Rápidas Concluídas
+
+| #   | Descrição | Data | Commit | Status |
+| --- | --------- | ---- | ------ | ------ |
+
+---
+
+## Ideias Adiadas
+
+- [ ] Playwright e2e do fluxo login → lançar gasto, contra a API real — Capturada durante: controle-gastos
+- [ ] Editar lançamento existente — Capturada durante: controle-gastos
+
+---
+
+## Pendências
+
+- [ ] Confirmar se conexões ociosas impedem a suspensão do Neon (incerto; mitigado com `minimum-idle: 0`)
