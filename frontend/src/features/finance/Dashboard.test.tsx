@@ -23,7 +23,7 @@ describe('painel do mês', () => {
     expect(items[1]).toHaveTextContent('Transporte')
   })
 
-  it('SUM-03: saldo negativo aparece como "Saldo negativo"', async () => {
+  it('SUM-03: saldo negativo fica em vermelho com "Saldo negativo"', async () => {
     server.use(
       http.get(`${API}/api/summary`, () =>
         HttpResponse.json({ ...summary, totalExpenses: 4000, balance: -500 }),
@@ -31,7 +31,13 @@ describe('painel do mês', () => {
     )
     renderApp()
     expect(await screen.findByText('Saldo negativo')).toBeInTheDocument()
-    expect(screen.getByText('-R$ 500,00')).toBeInTheDocument()
+    expect(screen.getByText('-R$ 500,00')).toHaveClass('text-rose-600')
+  })
+
+  it('SUM-03: saldo positivo não fica em vermelho', async () => {
+    renderApp()
+    expect(await screen.findByText('R$ 3.100,00')).not.toHaveClass('text-rose-600')
+    expect(screen.queryByText('Saldo negativo')).toBeNull()
   })
 
   it('SUM-04: erro da API mostra "Tentar de novo" e recupera', async () => {
@@ -87,10 +93,15 @@ describe('painel do mês', () => {
     expect(screen.getByText('Nenhum gasto neste mês.')).toBeInTheDocument()
   })
 
-  it('TRX-05: excluir chama a API e atualiza a lista', async () => {
+  it('TRX-05: excluir remove o item e recarrega o resumo', async () => {
     let current = [...transactions]
+    let summaryCalls = 0
     server.use(
       http.get(`${API}/api/transactions`, () => HttpResponse.json(current)),
+      http.get(`${API}/api/summary`, () => {
+        summaryCalls += 1
+        return HttpResponse.json(summary)
+      }),
       http.delete(`${API}/api/transactions/:id`, ({ params }) => {
         current = current.filter((t) => t.id !== params.id)
         return new HttpResponse(null, { status: 204 })
@@ -101,5 +112,21 @@ describe('painel do mês', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Excluir Mercado' }))
     expect(await screen.findByText('Site')).toBeInTheDocument()
     await expect.poll(() => screen.queryByText('Mercado')).toBeNull()
+    expect(summaryCalls).toBe(2)
+  })
+
+  it.each([404, 500])('TRX-05: falha %i ao excluir mostra erro e mantém o item', async (status) => {
+    server.use(
+      http.delete(`${API}/api/transactions/:id`, () =>
+        HttpResponse.json({ status, detail: 'erro' }, { status }),
+      ),
+    )
+    renderApp()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Excluir Mercado' }))
+    expect(
+      await screen.findByText('Não foi possível excluir o lançamento. Tente de novo.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Mercado')).toBeInTheDocument()
   })
 })

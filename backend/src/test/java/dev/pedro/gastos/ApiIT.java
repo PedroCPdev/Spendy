@@ -140,6 +140,9 @@ class ApiIT {
         mvc.perform(auth(json(put("/api/me/salary"), "{\"salary\":-1}"), token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.salary").value("O salário não pode ser negativo"));
+        mvc.perform(auth(json(put("/api/me/salary"), "{\"salary\":null}"), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.salary").value("Informe o salário"));
     }
 
     @Test

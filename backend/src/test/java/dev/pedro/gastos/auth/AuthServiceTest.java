@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -28,15 +29,16 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(users, encoder, tokens);
-        when(tokens.issue(any())).thenReturn("token");
+        when(encoder.encode("senha-ficticia-para-tempo-constante")).thenReturn("hash-ficticio");
         when(encoder.encode("senha1234")).thenReturn("hash");
+        when(tokens.issue(any())).thenReturn("token");
+        service = new AuthService(users, encoder, tokens);
     }
 
     @Test
     @DisplayName("AUTH-01: cadastra com e-mail normalizado e devolve token")
     void auth01_cadastraComEmailNormalizado() {
-        when(users.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(users.saveAndFlush(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
         var response = service.register(new RegisterRequest(" Pedro ", " Pedro@Mail.com ", "senha1234"));
 
@@ -52,7 +54,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> service.register(new RegisterRequest("Pedro", "pedro@mail.com", "senha1234")))
                 .isInstanceOf(EmailInUseException.class);
-        verify(users, never()).save(any());
+        verify(users, never()).saveAndFlush(any());
     }
 
     @Test
@@ -68,6 +70,25 @@ class AuthServiceTest {
         assertThatThrownBy(() -> service.login(new LoginRequest("ninguem@mail.com", "senha1234")))
                 .isInstanceOf(BadCredentialsException.class)
                 .hasMessage("E-mail ou senha inválidos");
+    }
+
+    @Test
+    @DisplayName("AUTH-02: cadastro simultâneo que bate na constraint unique vira e-mail em uso")
+    void auth02_corridaNoCadastroViraEmailEmUso() {
+        when(users.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("unique"));
+
+        assertThatThrownBy(() -> service.register(new RegisterRequest("Pedro", "pedro@mail.com", "senha1234")))
+                .isInstanceOf(EmailInUseException.class);
+    }
+
+    @Test
+    @DisplayName("AUTH-03: e-mail inexistente também roda o bcrypt")
+    void auth03_emailInexistenteRodaBcrypt() {
+        when(users.findByEmail("ninguem@mail.com")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.login(new LoginRequest("ninguem@mail.com", "senha1234")))
+                .isInstanceOf(BadCredentialsException.class);
+        verify(encoder).matches("senha1234", "hash-ficticio");
     }
 
     @Test

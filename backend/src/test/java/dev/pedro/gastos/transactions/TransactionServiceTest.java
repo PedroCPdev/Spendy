@@ -60,11 +60,22 @@ class TransactionServiceTest {
     @Test
     @DisplayName("TRX-04: lista pelo intervalo do mês inteiro")
     void trx04_listaPeloIntervaloDoMes() {
+        var tx = new Transaction(
+                userId, TransactionType.EXPENSE, Category.LAZER, "Cinema", BigDecimal.TEN, LocalDate.of(2026, 2, 14));
         when(repository.findByUserIdAndOccurredOnBetweenOrderByOccurredOnDescCreatedAtDesc(
                         userId, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)))
-                .thenReturn(List.of());
+                .thenReturn(List.of(tx));
 
-        assertThat(service.list(userId, YearMonth.of(2026, 2))).isEmpty();
+        assertThat(service.list(userId, YearMonth.of(2026, 2))).containsExactly(tx);
+    }
+
+    @Test
+    @DisplayName("TRX-04: mês sem lançamentos devolve lista vazia")
+    void trx04_mesVazio() {
+        assertThat(service.list(userId, YearMonth.of(2026, 3))).isEmpty();
+        verify(repository)
+                .findByUserIdAndOccurredOnBetweenOrderByOccurredOnDescCreatedAtDesc(
+                        userId, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31));
     }
 
     @Test

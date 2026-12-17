@@ -14,6 +14,11 @@ export function TransactionList({ items }: { items: Transaction[] }) {
       <h2 id="transactions" className="text-sm font-semibold text-slate-900">
         Lançamentos
       </h2>
+      {remove.isError && (
+        <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          Não foi possível excluir o lançamento. Tente de novo.
+        </p>
+      )}
       {items.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">Nenhum lançamento neste mês.</p>
       ) : (

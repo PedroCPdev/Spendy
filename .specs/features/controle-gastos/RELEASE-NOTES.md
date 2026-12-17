@@ -26,10 +26,10 @@ Nada foi removido nesta entrega.
 
 ## Estado da entrega
 
-- `node scripts/verify.mjs build`: OK. Front 22 testes, API 11 unitários + 15 de integração em Postgres 17, build de produção OK. Log em `evidencias/verify-build.txt`.
-- Matriz: 20 de 21 requisitos Verificados com dupla evidência. OPS-02 depende do primeiro run agendado no GitHub após o push.
+- `node scripts/verify.mjs build`: OK. 3 testes do keepalive, 25 do front, 14 unitários e 15 de integração da API. Log em `evidencias/2026-12-17-review-r2-build.txt`.
+- Matriz: 21 de 21 requisitos Verificados com dupla evidência.
 - Conferido no navegador contra a API local: cadastro, lançamentos, painel e dropdown.
-- Revisão do auditor independente: não rodou.
+- Auditor independente: rodada 1 abriu 2 must e 3 should; rodada 2 fechou todos, 21/21 ATENDIDO. Correções: saldo vermelho testado, teste do keepalive, erro ao excluir visível, bcrypt também para e-mail inexistente, cadastro simultâneo responde 409.
 
 ## Ficou de fora
 

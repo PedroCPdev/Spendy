@@ -7,6 +7,7 @@ import dev.pedro.gastos.users.User;
 import dev.pedro.gastos.users.UserRepository;
 import dev.pedro.gastos.users.UserResponse;
 import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,14 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokens;
+    // Hash usado quando o e-mail não existe: o bcrypt roda igual e o tempo de resposta não revela o cadastro.
+    private final String dummyHash;
 
     public AuthService(UserRepository users, PasswordEncoder passwordEncoder, TokenService tokens) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.tokens = tokens;
+        this.dummyHash = passwordEncoder.encode("senha-ficticia-para-tempo-constante");
     }
 
     @Transactional
@@ -31,17 +35,26 @@ public class AuthService {
         if (users.existsByEmail(email)) {
             throw new EmailInUseException();
         }
-        var user = users.save(new User(request.name().trim(), email, passwordEncoder.encode(request.password())));
+        var user = new User(request.name().trim(), email, passwordEncoder.encode(request.password()));
+        try {
+            users.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            // Dois cadastros simultâneos com o mesmo e-mail: a constraint unique decide.
+            throw new EmailInUseException();
+        }
         return respond(user);
     }
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        // Mesma mensagem para e-mail inexistente e senha errada: não revela quais e-mails existem.
-        var user = users.findByEmail(normalize(request.email()))
-                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
-                .orElseThrow(() -> new BadCredentialsException("E-mail ou senha inválidos"));
-        return respond(user);
+        // Mesma mensagem e mesmo custo de bcrypt para e-mail inexistente e senha errada.
+        var user = users.findByEmail(normalize(request.email()));
+        var hash = user.map(User::getPasswordHash).orElse(dummyHash);
+        var matches = passwordEncoder.matches(request.password(), hash);
+        if (user.isEmpty() || !matches) {
+            throw new BadCredentialsException("E-mail ou senha inválidos");
+        }
+        return respond(user.get());
     }
 
     private AuthResponse respond(User user) {

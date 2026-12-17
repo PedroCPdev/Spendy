@@ -105,29 +105,29 @@ O usuário não sabe quanto gasta por categoria nem quanto sobra do salário no 
 
 | ID | História | Tarefa | Implementação | Teste | Evidência | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| AUTH-01 | P1: Conta e login | T2, T6 | auth/AuthService.java, AuthPage.tsx | AuthServiceTest › auth01_*, ApiIT › auth01_*, AuthPage.test › AUTH-01 | evidencias/verify-build.txt | Verificado |
-| AUTH-02 | P1: Conta e login | T2 | auth/AuthService.java | AuthServiceTest › auth02_*, ApiIT › auth02_*, AuthPage.test › AUTH-02 | evidencias/verify-build.txt | Verificado |
-| AUTH-03 | P1: Conta e login | T2 | auth/AuthService.java | AuthServiceTest › auth03_*, ApiIT › auth03_*, AuthPage.test › AUTH-03 | evidencias/verify-build.txt | Verificado |
-| AUTH-04 | P1: Conta e login | T2 | shared/SecurityConfig.java | ApiIT › auth04_semToken | evidencias/verify-build.txt | Verificado |
-| AUTH-05 | P1: Conta e login | T4 | transactions/TransactionService.java | TransactionServiceTest › auth05_*, ApiIT › auth05_* | evidencias/verify-build.txt | Verificado |
-| AUTH-06 | P1: Conta e login | T6 | auth/AuthProvider.tsx, lib/http.ts, App.tsx | AuthPage.test › AUTH-06 (4 testes) | evidencias/verify-build.txt | Verificado |
-| SAL-01 | P1: Salário | T3, T7 | users/UserService.java, SalaryForm.tsx | ApiIT › sal01_*, forms.test › SAL-01 | evidencias/verify-build.txt | Verificado |
-| SAL-02 | P1: Salário | T3, T7 | users/SalaryRequest.java, SalaryForm.tsx | ApiIT › sal02_*, forms.test › SAL-02 | evidencias/verify-build.txt | Verificado |
-| TRX-01 | P1: Lançamentos | T4, T7 | TransactionService.java, TransactionForm.tsx | TransactionServiceTest › trx01_*, ApiIT › trx01_*, forms.test › TRX-01 | evidencias/verify-build.txt | Verificado |
-| TRX-02 | P1: Lançamentos | T4, T7 | TransactionService.java, TransactionForm.tsx | ApiIT › trx02_*, forms.test › TRX-02 | evidencias/verify-build.txt | Verificado |
-| TRX-03 | P1: Lançamentos | T4, T7 | CreateTransactionRequest.java, TransactionForm.tsx | TransactionServiceTest › trx03_*, ApiIT › trx03_*, forms.test › TRX-03 (2) | evidencias/verify-build.txt | Verificado |
-| TRX-04 | P1: Lançamentos | T4, T8 | TransactionRepository.java, TransactionList.tsx, Dashboard.tsx | TransactionServiceTest › trx04_*, ApiIT › trx04_*, Dashboard.test › TRX-04 (2) | evidencias/verify-build.txt | Verificado |
-| TRX-05 | P1: Lançamentos | T4, T8 | TransactionService.java, TransactionList.tsx | ApiIT › trx05_*, Dashboard.test › TRX-05 | evidencias/verify-build.txt | Verificado |
-| TRX-06 | P1: Lançamentos | T8 | TransactionList.tsx, CategoryBreakdown.tsx | Dashboard.test › TRX-06 | evidencias/verify-build.txt | Verificado |
-| TRX-07 | P1: Lançamentos | T9 | NewMenu.tsx, SidePanel.tsx | forms.test › TRX-07 | evidencias/verify-build.txt | Verificado |
-| SUM-01 | P1: Painel | T5, T8 | summary/SummaryService.java, SummaryCards.tsx | SummaryServiceTest › sum01_* (2), ApiIT › sum01_*, Dashboard.test › SUM-01 | evidencias/verify-build.txt | Verificado |
-| SUM-02 | P1: Painel | T5, T8 | SummaryService.java, CategoryBreakdown.tsx | SummaryServiceTest › sum02_*, Dashboard.test › SUM-02 | evidencias/verify-build.txt | Verificado |
-| SUM-03 | P1: Painel | T8 | SummaryCards.tsx | Dashboard.test › SUM-03 | evidencias/verify-build.txt | Verificado |
-| SUM-04 | P1: Painel | T8 | Dashboard.tsx, queryClient.ts | Dashboard.test › SUM-04 | evidencias/verify-build.txt | Verificado |
-| OPS-01 | P2: Keepalive | T1 | shared/PingController.java | ApiIT › ops01_pingSemToken | evidencias/verify-build.txt | Verificado |
-| OPS-02 | P2: Keepalive | T10 | .github/workflows/keepalive.yml | — (config; verificar no Actions após o push) | — | Implementando |
+| AUTH-01 | P1: Conta e login | T2, T6 | auth/AuthService.java, AuthPage.tsx | AuthServiceTest › auth01_*, ApiIT › auth01_*, AuthPage.test › AUTH-01 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| AUTH-02 | P1: Conta e login | T2 | auth/AuthService.java | AuthServiceTest › auth02_*, ApiIT › auth02_*, AuthPage.test › AUTH-02 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| AUTH-03 | P1: Conta e login | T2 | auth/AuthService.java | AuthServiceTest › auth03_*, ApiIT › auth03_*, AuthPage.test › AUTH-03 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| AUTH-04 | P1: Conta e login | T2 | shared/SecurityConfig.java | ApiIT › auth04_semToken | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| AUTH-05 | P1: Conta e login | T4 | transactions/TransactionService.java | TransactionServiceTest › auth05_*, ApiIT › auth05_* | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| AUTH-06 | P1: Conta e login | T6 | auth/AuthProvider.tsx, lib/http.ts, App.tsx | AuthPage.test › AUTH-06 (4 testes) | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| SAL-01 | P1: Salário | T3, T7 | users/UserService.java, SalaryForm.tsx | ApiIT › sal01_*, forms.test › SAL-01 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| SAL-02 | P1: Salário | T3, T7 | users/SalaryRequest.java, SalaryForm.tsx | ApiIT › sal02_*, forms.test › SAL-02 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-01 | P1: Lançamentos | T4, T7 | TransactionService.java, TransactionForm.tsx | TransactionServiceTest › trx01_*, ApiIT › trx01_*, forms.test › TRX-01 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-02 | P1: Lançamentos | T4, T7 | TransactionService.java, TransactionForm.tsx | ApiIT › trx02_*, forms.test › TRX-02 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-03 | P1: Lançamentos | T4, T7 | CreateTransactionRequest.java, TransactionForm.tsx | TransactionServiceTest › trx03_*, ApiIT › trx03_*, forms.test › TRX-03 (2) | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-04 | P1: Lançamentos | T4, T8 | TransactionRepository.java, TransactionList.tsx, Dashboard.tsx | TransactionServiceTest › trx04_*, ApiIT › trx04_*, Dashboard.test › TRX-04 (2) | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-05 | P1: Lançamentos | T4, T8 | TransactionService.java, TransactionList.tsx | ApiIT › trx05_*, Dashboard.test › TRX-05 (sucesso, 404, 500) | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-06 | P1: Lançamentos | T8 | TransactionList.tsx, CategoryBreakdown.tsx | Dashboard.test › TRX-06 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| TRX-07 | P1: Lançamentos | T9 | NewMenu.tsx, SidePanel.tsx | forms.test › TRX-07 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| SUM-01 | P1: Painel | T5, T8 | summary/SummaryService.java, SummaryCards.tsx | SummaryServiceTest › sum01_* (2), ApiIT › sum01_*, Dashboard.test › SUM-01 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| SUM-02 | P1: Painel | T5, T8 | SummaryService.java, CategoryBreakdown.tsx | SummaryServiceTest › sum02_*, Dashboard.test › SUM-02 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| SUM-03 | P1: Painel | T8 | SummaryCards.tsx | Dashboard.test › SUM-03 (vermelho e não vermelho) | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| SUM-04 | P1: Painel | T8 | Dashboard.tsx, queryClient.ts | Dashboard.test › SUM-04 | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| OPS-01 | P2: Keepalive | T1 | shared/PingController.java | ApiIT › ops01_pingSemToken | evidencias/2026-12-17-review-r2-build.txt | Verificado |
+| OPS-02 | P2: Keepalive | T10 | .github/workflows/keepalive.yml | scripts/keepalive.test.mjs › OPS-02 (3) | evidencias/2026-12-17-review-r2-build.txt | Verificado |
 
-**Cobertura:** 21 no total, 21 mapeados para tarefas, 20 Verificados com dupla evidência, 1 (OPS-02) aguardando o primeiro run agendado no GitHub.
+**Cobertura:** 21 no total, 21 mapeados para tarefas, 21 Verificados com dupla evidência. O run agendado real do keepalive só é observável no GitHub após o push.
 
 ---
 

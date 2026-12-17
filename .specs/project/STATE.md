@@ -71,6 +71,7 @@ Nenhum.
 
 - [ ] Playwright e2e do fluxo login → lançar gasto, contra a API real — Capturada durante: controle-gastos
 - [ ] Editar lançamento existente — Capturada durante: controle-gastos
+- [ ] IT do cadastro simultâneo contra o Postgres real (auditor r2, consider) — Capturada durante: controle-gastos
 
 ---
 
