@@ -1,7 +1,7 @@
 # Tarefas de Controle de Gastos
 
 **Design**: `.specs/features/controle-gastos/design.md`
-**Status**: Em Andamento
+**Status**: Concluído
 
 ## Plano de Execução
 

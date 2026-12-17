@@ -12,7 +12,7 @@
 
 ### Features
 
-**controle-gastos** - IN PROGRESS
+**controle-gastos** - COMPLETE (falta deploy)
 
 - Login e cadastro
 - Salário mensal, gastos por categoria, entradas extras

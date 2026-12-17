@@ -44,6 +44,20 @@ Nenhum.
 
 ## Lições Aprendidas
 
+### L-001: `mvnw.cmd` não é achado pelo cmd.exe do verify
+
+**Contexto:** `verify.mjs` roda comandos com `shell: true` no Windows.
+**Problema:** com `NoDefaultCurrentDirectoryInExePath`, o cmd.exe não procura executáveis na pasta atual.
+**Solução:** `.\\mvnw.cmd` com caminho explícito.
+**Previne:** gate falhando só no Windows (registrar na `stack-java-spring`).
+
+### L-002: caminho longo no git do Windows
+
+**Contexto:** a pasta do projeto tem caminho profundo.
+**Problema:** `git add` falhou com "Filename too long" em arquivos Java.
+**Solução:** `git config core.longpaths true` e `.gitattributes` com `eol=lf`.
+**Previne:** commit parcial do backend.
+
 ---
 
 ## Tarefas Rápidas Concluídas
