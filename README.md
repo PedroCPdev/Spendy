@@ -73,6 +73,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | Campo de data do tamanho dos outros campos no celular. |
 | 18/12/2026 | Uso no celular: nada passa da largura da tela, formulários numa folha no rodapé e campos que não ampliam a página no iPhone. |
 | 18/12/2026 | Editar lançamentos, editar e excluir categorias, e criar categoria numa caixa sem trocar de aba. |
 | 18/12/2026 | CI/CD: o front e a API só são publicados depois que o `verify` passa. Guia em `docs/deploy.md`. |

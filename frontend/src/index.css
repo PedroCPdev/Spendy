@@ -3,3 +3,23 @@
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
 }
+
+/*
+ * Safari do iPhone desenha o campo de data com o estilo nativo: ignora o padding, centraliza o texto
+ * e muda a altura. Abaixo de sm o campo segue o mesmo padrão dos outros (42px, texto à esquerda).
+ */
+@media (width < 40rem) {
+  input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-height: 2.625rem;
+    text-align: left;
+  }
+
+  input[type='date']::-webkit-date-and-time-value {
+    margin: 0;
+    min-height: 1.5rem;
+    text-align: left;
+  }
+}
