@@ -1,9 +1,14 @@
 # Blueprint do Render: New → Blueprint → aponte para este repositório.
 services:
   - type: web
-    name: gastos-api
+    name: spendy-api
     runtime: docker
     plan: free
+    # Mais perto do Neon em AWS us-east-1. Não muda depois de criado.
+    region: virginia
+    # Só publica o commit da main depois que os checks do GitHub Actions (verify) passarem.
+    autoDeployTrigger: checksPass
+    branch: main
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/ping

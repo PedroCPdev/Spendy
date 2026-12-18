@@ -12,3 +12,6 @@ target/
 .env
 .env.*
 !.env.example
+
+# Vercel CLI
+.vercel

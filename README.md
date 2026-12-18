@@ -72,6 +72,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | CI/CD: o front e a API só são publicados depois que o `verify` passa. Guia em `docs/deploy.md`. |
 | 18/12/2026 | Limite de tentativas no login, cadastro só para e-mails liberados e cabeçalhos de segurança no front. |
 | 18/12/2026 | Banco local com dados guardados entre reinícios e acesso pelo celular na mesma rede. |
 | 17/12/2026 | Categorias personalizadas com cor. As cores aparecem no painel e na lista. |

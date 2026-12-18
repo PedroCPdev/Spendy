@@ -37,3 +37,43 @@ jobs:
         with:
           name: verify-build-log
           path: verify-build.txt
+
+  # CD do front: publica na Vercel só depois do verify passar, e só em push na main.
+  # A Vercel não publica sozinha (git.deploymentEnabled: false no frontend/vercel.json).
+  deploy-web:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Sem os segredos da Vercel o job termina sem publicar, para o CI não ficar vermelho antes da configuração.
+      - name: Conferir segredos da Vercel
+        id: secrets
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::VERCEL_TOKEN, VERCEL_ORG_ID ou VERCEL_PROJECT_ID ausente. Deploy do front pulado."
+          fi
+
+      # Roda da raiz do repositório: o projeto da Vercel tem Root Directory = frontend.
+      - name: Publicar na Vercel
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          npm install --global vercel@latest
+          vercel pull --yes --environment=production
+          vercel build --prod
+          vercel deploy --prebuilt --prod
