@@ -17,6 +17,7 @@
 | Instalar front | `cd frontend && npm install` |
 | Rodar front | `cd frontend && npm run dev` (usa `VITE_API_URL`, padrão `http://localhost:8080`) |
 | Rodar API com banco local persistente | `node scripts/dev-api.mjs` (Postgres do `backend/compose.yaml`, porta 5433, volume `spendy-pgdata`) |
+| Abrir no celular (mesma rede) | `node scripts/dev-web-lan.mjs` (mostra o endereço; o Vite repassa `/api` para a API local) |
 | **Verificar (gate)** | `node scripts/verify.mjs quick \| full \| build` |
 
 O `verify` é a única definição de "passou". `full` e `build` precisam do Docker (Testcontainers).

@@ -17,6 +17,14 @@
         "cd frontend && npx vite --port 5173 --strictPort"
       ],
       "port": 5173
+    },
+    {
+      "name": "web-celular",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-web-lan.mjs"
+      ],
+      "port": 5173
     }
   ]
 }
