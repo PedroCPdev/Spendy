@@ -1,5 +1,76 @@
 @import 'tailwindcss';
 
+@theme {
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-pop-in: pop-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-up: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.97);
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+}
+
+/*
+ * Clique com peso: todo botão afunda um pouco ao ser pressionado e volta com uma curva suave.
+ * O afundar é rápido (70ms) e a volta mais lenta (180ms), para o toque parecer físico.
+ */
+@layer base {
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.96);
+    transition-duration: 70ms;
+  }
+
+  /* O Tailwind 4 deixa botões com a seta padrão. Tudo que responde a clique mostra a mãozinha. */
+  button:not(:disabled),
+  select:not(:disabled),
+  label:has(input[type='radio'], input[type='checkbox'], input[type='color']),
+  input:is([type='radio'], [type='checkbox'], [type='color']):not(:disabled) {
+    cursor: pointer;
+  }
+
+  :is(button, select, input):disabled {
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
+
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
 }

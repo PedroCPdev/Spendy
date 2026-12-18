@@ -38,14 +38,14 @@ export function NewMenu({ onSelect }: { onSelect: (tab: PanelTab) => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        className="flex items-center gap-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm shadow-indigo-600/30 hover:shadow-md hover:shadow-indigo-600/30 active:shadow-none"
       >
         Novo <span aria-hidden="true">▾</span>
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute left-0 z-20 mt-2 w-56 sm:right-0 sm:left-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
+          className="absolute left-0 z-20 mt-2 origin-top animate-pop-in w-56 sm:right-0 sm:left-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
         >
           {OPTIONS.map((o) => (
             <button

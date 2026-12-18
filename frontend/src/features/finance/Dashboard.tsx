@@ -42,7 +42,7 @@ export function Dashboard() {
           aria-hidden="true"
           data-testid="sheet-backdrop"
           onClick={() => setPanelOpen(false)}
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 animate-fade-in bg-slate-900/40 lg:hidden"
         />
       )}
       <aside
@@ -50,7 +50,7 @@ export function Dashboard() {
         onKeyDown={(event) => {
           if (event.key === 'Escape' && panelOpen) setPanelOpen(false)
         }}
-        className={`${panelOpen ? 'fixed' : 'hidden'} inset-x-0 bottom-0 z-30 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl lg:static lg:z-auto lg:block lg:max-h-none lg:min-h-screen lg:w-80 lg:shrink-0 lg:overflow-visible lg:rounded-none lg:border-r lg:border-slate-200 lg:pb-5 lg:shadow-none`}
+        className={`${panelOpen ? 'fixed' : 'hidden'} inset-x-0 bottom-0 z-30 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl animate-sheet-up lg:animate-none lg:static lg:z-auto lg:block lg:max-h-none lg:min-h-screen lg:w-80 lg:shrink-0 lg:overflow-visible lg:rounded-none lg:border-r lg:border-slate-200 lg:pb-5 lg:shadow-none`}
       >
         <div className="mb-6 flex items-center justify-between">
           <span className="text-lg font-semibold text-slate-900">Spendy</span>
