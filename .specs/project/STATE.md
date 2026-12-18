@@ -1,7 +1,7 @@
 # Estado
 
 **Última Atualização:** 2026-12-18
-**Trabalho Atual:** quick 002-celular
+**Trabalho Atual:** nenhum
 
 ---
 
@@ -92,6 +92,8 @@ Nenhum.
 
 | #   | Descrição | Data | Commit | Status |
 | --- | --------- | ---- | ------ | ------ |
+| 001 | Segurança antes do deploy público | 2026-12-18 | b9f9bf8 | Concluída |
+| 002 | Uso no celular (folha do + Novo, nada passa da tela, campo de data) | 2026-12-18 | 68316e9, 05c231a | Concluída |
 
 ---
 

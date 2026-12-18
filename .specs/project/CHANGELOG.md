@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1 · 2026-12-18 · quick 002-celular
+
+Uso no celular: nada passa da largura da tela de 320px, "+ Novo" abre os formulários numa folha no rodapé, caixas com altura que respeita as barras do navegador, e campos (inclusive a data) com 16px e 42px de altura. O desktop não muda.
+
 ## v0.3.0 · 2026-12-18 · edicao
 
 Editar lançamento, editar e excluir categoria própria (os lançamentos vão para "Outros") e criar categoria numa caixa sem trocar de aba. Detalhes em `.specs/features/edicao/RELEASE-NOTES.md`.
