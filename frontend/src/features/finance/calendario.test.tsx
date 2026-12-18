@@ -24,16 +24,20 @@ describe('calendário de gastos do mês', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  it('CAL-01: um quadrado por dia, em colunas de semana de domingo a sábado', async () => {
+  it('CAL-01: semanas completas de domingo a sábado, com os dias vizinhos apagados', async () => {
     renderApp()
     const section = await calendar()
+    expect(section).toHaveTextContent(/Dom\s*Seg\s*Ter\s*Qua\s*Qui\s*Sex\s*Sáb/)
     const days = within(section).getAllByTestId('calendar-day')
     expect(days).toHaveLength(31)
-    // Dezembro de 2026 começa numa terça: 2 vagas antes do dia 1, 5 colunas de semana.
     expect(days[0]).toHaveAttribute('data-date', '2026-12-01')
-    expect(days[0]).toHaveStyle({ gridRow: '3', gridColumn: '1' })
-    expect(days[30]).toHaveStyle({ gridRow: '5', gridColumn: '5' })
-    expect(section).toHaveTextContent(/Seg.*Qua.*Sex/)
+    expect(days[0]).toHaveTextContent('1')
+    // Dezembro de 2026 começa numa terça e termina numa quinta: 29 e 30 de novembro, 1 e 2 de janeiro.
+    const outside = within(section).getAllByTestId('calendar-outside')
+    expect(outside.map((d) => d.textContent)).toEqual(['29', '30', '1', '2'])
+    const cells = within(section).getAllByTestId(/calendar-(day|outside)/)
+    expect(cells).toHaveLength(35)
+    expect(cells[2]).toBe(days[0])
   })
 
   it('CAL-02: azul mais escuro para o dia de mais gasto; entradas não pintam', async () => {

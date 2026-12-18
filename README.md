@@ -12,7 +12,7 @@ Controle de gastos do mês. Você informa o salário, lança gastos e entradas e
 | --- | --- |
 | Conta | Cadastro e login com e-mail e senha. Cada usuário só vê os próprios dados. |
 | Salário | Valor fixo do mês, somado às entradas extras no total de entradas. |
-| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia como subtítulo, com edição numa caixa sobre o painel e exclusão. Acima da lista, um calendário do mês no estilo do GitHub: cada dia fica mais azul conforme o gasto e, ao passar o mouse ou tocar, mostra quantos lançamentos houve. |
+| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia como subtítulo, com edição numa caixa sobre o painel e exclusão. Acima da lista, um calendário do mês de domingo a sábado: cada dia fica mais azul conforme o gasto e, ao passar o mouse ou tocar, mostra quantos lançamentos houve. |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Painel | Cartões de salário, total de entradas, total gasto e saldo. Gráfico de rosca (mouse sobre a fatia mostra categoria, valor e porcentagem) e barras de gasto por categoria com valor, porcentagem e cor. Navegação entre meses. |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |

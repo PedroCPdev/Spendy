@@ -2,31 +2,25 @@ import { useEffect, useRef, useState } from 'react'
 import { dayLabel, formatMoney } from '../../lib/money'
 import type { Transaction } from './api'
 
-/** Lado do quadrado (28px) mais o espaço entre eles (4px), para posicionar a dica. */
-const STEP = 32
-const CELL = 28
 const LEVELS = ['bg-slate-100', 'bg-blue-200', 'bg-blue-400', 'bg-blue-600', 'bg-blue-800']
-const WEEKDAYS = ['', 'Seg', '', 'Qua', '', 'Sex', '']
+/** Número do dia legível sobre cada tom: escuro nos claros, branco nos escuros. */
+const LEVEL_TEXT = ['text-slate-700', 'text-blue-900', 'text-white', 'text-white', 'text-white']
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
-type Day = { date: string; row: number; col: number; count: number; spent: number; level: number }
+type Day = { date: string; day: number; count: number; spent: number; level: number }
+type Cell = { kind: 'day'; day: Day } | { kind: 'outside'; key: string; day: number }
 
-/** Monta os dias do mês em colunas de semana (domingo a sábado), como o gráfico do GitHub. */
+/** Dias do mês com quantidade de lançamentos, gasto e tom (0 a 4). */
 function buildDays(month: string, items: Transaction[]): Day[] {
   const [year, m] = month.split('-').map(Number)
-  const firstWeekday = new Date(year, m - 1, 1).getDay()
   const length = new Date(year, m, 0).getDate()
-  const days = Array.from({ length }, (_, i) => {
-    const slot = firstWeekday + i
-    const date = `${month}-${String(i + 1).padStart(2, '0')}`
-    return {
-      date,
-      row: (slot % 7) + 1,
-      col: Math.floor(slot / 7) + 1,
-      count: 0,
-      spent: 0,
-      level: 0,
-    }
-  })
+  const days = Array.from({ length }, (_, i) => ({
+    date: `${month}-${String(i + 1).padStart(2, '0')}`,
+    day: i + 1,
+    count: 0,
+    spent: 0,
+    level: 0,
+  }))
   const byDate = new Map(days.map((d) => [d.date, d]))
   for (const t of items) {
     const day = byDate.get(t.date)
@@ -40,6 +34,26 @@ function buildDays(month: string, items: Transaction[]): Day[] {
   return days
 }
 
+/** Completa as semanas de domingo a sábado com os dias do mês anterior e do seguinte. */
+function buildCells(month: string, days: Day[]): Cell[] {
+  const [year, m] = month.split('-').map(Number)
+  const before = new Date(year, m - 1, 1).getDay()
+  const previousLength = new Date(year, m - 1, 0).getDate()
+  const after = (7 - ((before + days.length) % 7)) % 7
+  return [
+    ...Array.from({ length: before }, (_, i): Cell => {
+      const day = previousLength - before + 1 + i
+      return { kind: 'outside', key: `prev-${day}`, day }
+    }),
+    ...days.map((day): Cell => ({ kind: 'day', day })),
+    ...Array.from({ length: after }, (_, i): Cell => ({
+      kind: 'outside',
+      key: `next-${i + 1}`,
+      day: i + 1,
+    })),
+  ]
+}
+
 function countLabel(count: number): string {
   if (count === 0) return 'Nenhum lançamento'
   return count === 1 ? '1 lançamento' : `${count} lançamentos`
@@ -50,6 +64,13 @@ function detailLabel(day: Day): string {
   return day.count > 0 ? `${countLabel(day.count)} · sem gastos` : countLabel(day.count)
 }
 
+/** Dica acima do dia; nas colunas da borda, alinha pela borda para não sair do cartão. */
+function tooltipAlign(column: number): string {
+  if (column === 0) return 'left-0'
+  if (column === 6) return 'right-0'
+  return 'left-1/2 -translate-x-1/2'
+}
+
 /**
  * Calendário do mês: quadrado mais azul conforme o gasto do dia. Mouse, foco ou toque num dia mostra
  * a dica com o número de lançamentos. Como na rosca, o toque manda pointerleave quando o dedo sai da
@@ -57,9 +78,8 @@ function detailLabel(day: Day): string {
  */
 export function ActivityCalendar({ month, items }: { month: string; items: Transaction[] }) {
   const days = buildDays(month, items)
-  const weeks = days.at(-1)!.col
+  const cells = buildCells(month, days)
   const [activeDate, setActiveDate] = useState<string | null>(null)
-  const active = days.find((d) => d.date === activeDate)
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -71,76 +91,70 @@ export function ActivityCalendar({ month, items }: { month: string; items: Trans
     return () => document.removeEventListener('pointerdown', clear)
   }, [activeDate])
 
-  // A dica abre para a direita nas primeiras semanas e para a esquerda nas últimas, para não sair do cartão.
-  const opensRight = active ? active.col <= Math.ceil(weeks / 2) : true
-
   return (
     <section aria-labelledby="calendar" className="rounded-xl border border-slate-200 bg-white p-5">
       <h2 id="calendar" className="text-sm font-semibold text-slate-900">
         Calendário de gastos
       </h2>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex gap-2">
-          <div
-            aria-hidden="true"
-            className="grid gap-1 text-[11px] leading-7 text-slate-500"
-            style={{ gridTemplateRows: `repeat(7, ${CELL}px)` }}
-          >
-            {WEEKDAYS.map((label, i) => (
-              <span key={i}>{label}</span>
-            ))}
-          </div>
-          <div ref={box} className="relative">
-            <div
-              className="grid gap-1"
-              style={{
-                gridTemplateRows: `repeat(7, ${CELL}px)`,
-                gridTemplateColumns: `repeat(${weeks}, ${CELL}px)`,
-              }}
-            >
-              {days.map((day) => (
-                <button
-                  key={day.date}
-                  type="button"
-                  data-testid="calendar-day"
-                  data-date={day.date}
-                  data-level={day.level}
-                  aria-label={`${detailLabel(day)}, ${dayLabel(day.date)}`}
-                  onPointerEnter={() => setActiveDate(day.date)}
-                  onPointerLeave={(event) => {
-                    if (event.pointerType === 'mouse') setActiveDate(null)
-                  }}
-                  onFocus={() => setActiveDate(day.date)}
-                  onBlur={() => setActiveDate(null)}
-                  style={{ gridRow: String(day.row), gridColumn: String(day.col) }}
-                  className={`rounded-md ${LEVELS[day.level]} transition-shadow ${day.date === activeDate ? 'ring-2 ring-slate-900/40 ring-offset-1' : ''}`}
-                />
-              ))}
-            </div>
-            {active && (
-              <div
-                role="tooltip"
-                className="pointer-events-none absolute z-10 animate-fade-in rounded-md bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg"
-                style={{
-                  bottom: `calc(100% - ${(active.row - 1) * STEP}px + 6px)`,
-                  ...(opensRight
-                    ? { left: (active.col - 1) * STEP }
-                    : { right: (weeks - active.col) * STEP }),
-                }}
+      <div ref={box} className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5">
+        {WEEKDAYS.map((label) => (
+          <span key={label} aria-hidden="true" className="pb-1 text-center text-xs text-slate-500">
+            {label}
+          </span>
+        ))}
+        {cells.map((cell, index) => {
+          const column = index % 7
+          if (cell.kind === 'outside') {
+            return (
+              <span
+                key={cell.key}
+                aria-hidden="true"
+                data-testid="calendar-outside"
+                className="flex h-9 items-center justify-center rounded-md bg-slate-50 text-xs text-slate-300 sm:h-11"
               >
-                <span className="block font-medium">{detailLabel(active)}</span>
-                <span className="block text-slate-300">{dayLabel(active.date)}</span>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="flex items-center gap-1 text-[11px] text-slate-500">
-          <span className="mr-1">Menos</span>
-          {LEVELS.map((color) => (
-            <span key={color} className={`size-3 rounded-sm ${color}`} />
-          ))}
-          <span className="ml-1">Mais</span>
-        </div>
+                {cell.day}
+              </span>
+            )
+          }
+          const { day } = cell
+          const active = day.date === activeDate
+          return (
+            <div key={day.date} className="relative">
+              <button
+                type="button"
+                data-testid="calendar-day"
+                data-date={day.date}
+                data-level={day.level}
+                aria-label={`${detailLabel(day)}, ${dayLabel(day.date)}`}
+                onPointerEnter={() => setActiveDate(day.date)}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === 'mouse') setActiveDate(null)
+                }}
+                onFocus={() => setActiveDate(day.date)}
+                onBlur={() => setActiveDate(null)}
+                className={`flex h-9 w-full items-center justify-center rounded-md text-xs font-medium tabular-nums transition-shadow sm:h-11 ${LEVELS[day.level]} ${LEVEL_TEXT[day.level]} ${active ? 'ring-2 ring-slate-900/40 ring-offset-1' : ''}`}
+              >
+                {day.day}
+              </button>
+              {active && (
+                <div
+                  role="tooltip"
+                  className={`pointer-events-none absolute bottom-full z-10 mb-1.5 animate-fade-in rounded-md bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg ${tooltipAlign(column)}`}
+                >
+                  <span className="block font-medium">{detailLabel(day)}</span>
+                  <span className="block text-slate-300">{dayLabel(day.date)}</span>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <div className="mt-3 flex items-center justify-end gap-1 text-[11px] text-slate-500">
+        <span className="mr-1">Menos</span>
+        {LEVELS.map((color) => (
+          <span key={color} className={`size-3 rounded-sm ${color}`} />
+        ))}
+        <span className="ml-1">Mais</span>
       </div>
     </section>
   )
