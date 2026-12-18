@@ -74,6 +74,11 @@ Nenhum.
 
 ---
 
+### L-003: `spring-boot:test-run` usa banco descartável (2026-12-17)
+
+**Problema:** cada reinício da API local criava um Postgres novo do Testcontainers. A conta e o salário cadastrados ficaram num container parado.
+**Correção:** API local passa a usar `scripts/dev-api.mjs`, com o Postgres do `backend/compose.yaml` em volume nomeado. Os dados antigos foram copiados com pg_dump.
+
 ## Ideias Adiadas
 
 - [ ] Editar e excluir categoria personalizada — Capturada durante: categorias

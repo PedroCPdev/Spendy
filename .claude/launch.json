@@ -3,14 +3,19 @@
   "configurations": [
     {
       "name": "api",
-      "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "cd backend && .\\mvnw.cmd -q spring-boot:test-run"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev-api.mjs"
+      ],
       "port": 8080
     },
     {
       "name": "web",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "cd frontend && npx vite --port 5173 --strictPort"],
+      "runtimeArgs": [
+        "/c",
+        "cd frontend && npx vite --port 5173 --strictPort"
+      ],
       "port": 5173
     }
   ]

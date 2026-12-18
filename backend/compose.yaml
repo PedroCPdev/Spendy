@@ -1,0 +1,18 @@
+# Postgres de desenvolvimento com volume nomeado: os dados sobrevivem a reinícios da API e do Docker.
+# Subir: docker compose up -d   (dentro de backend/)
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: spendy-pg
+    environment:
+      POSTGRES_DB: gastos
+      POSTGRES_USER: gastos
+      POSTGRES_PASSWORD: gastos
+    ports:
+      - '5433:5432'
+    volumes:
+      - spendy-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  spendy-pgdata:
