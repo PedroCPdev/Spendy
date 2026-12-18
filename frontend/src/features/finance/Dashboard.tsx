@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth'
 import { Modal } from '../../components'
 import { useMe, useSummary, useTransactions } from './api'
 import { CategoryForm } from './CategoryForm'
+import { ActivityCalendar } from './ActivityCalendar'
 import { CategoryBreakdown } from './CategoryBreakdown'
 import { NewMenu } from './NewMenu'
 import { SidePanel } from './SidePanel'
@@ -144,7 +145,10 @@ export function Dashboard() {
             <SummaryCards summary={summary.data} />
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_3fr]">
               <CategoryBreakdown items={summary.data.byCategory} />
-              <TransactionList items={transactions.data} />
+              <div className="min-w-0 space-y-6">
+                <ActivityCalendar month={month} items={transactions.data} />
+                <TransactionList items={transactions.data} />
+              </div>
             </div>
           </>
         )}

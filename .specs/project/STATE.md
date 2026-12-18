@@ -95,6 +95,7 @@ Nenhum.
 | 001 | Segurança antes do deploy público | 2026-12-18 | b9f9bf8 | Concluída |
 | 002 | Uso no celular (folha do + Novo, nada passa da tela, campo de data) | 2026-12-18 | 68316e9, 05c231a | Concluída |
 | 003 | Ajustes visuais (nome Spendy, botão Novo, categorias em ordem, lançamentos por dia) | 2026-12-18 | — | Concluída |
+| 005 | Calendário de gastos do mês acima dos lançamentos | 2026-12-18 | — | Concluída |
 
 ---
 

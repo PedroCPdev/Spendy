@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.3 · 2026-12-18 · quick 005-calendario
+
+Calendário do mês acima dos lançamentos, no estilo do GitHub: cada dia fica mais azul conforme o gasto, e o mouse ou toque mostra quantos lançamentos houve, o gasto e a data.
+
 ## v0.3.2 · 2026-12-18 · quick 003-ajustes-visuais
 
 Nome Spendy no título, na aba e no login. Botão "Novo" sem o "+". Categorias em ordem alfabética. Lançamentos agrupados por dia, com o dia por extenso como subtítulo.
