@@ -73,6 +73,10 @@ jobs:
       - name: Publicar na Vercel
         if: steps.secrets.outputs.ok == 'true'
         run: |
+          # Segredo colado com Enter no final vem com quebra de linha, e a CLI recusa o token.
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            export "$v=$(printf '%s' "${!v}" | tr -d '[:space:]')"
+          done
           npm install --global vercel@latest
           vercel pull --yes --environment=production
           vercel build --prod
