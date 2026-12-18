@@ -2,9 +2,9 @@
 
 [![verify](https://github.com/PedroCPdev/Spendy/actions/workflows/verify.yml/badge.svg)](https://github.com/PedroCPdev/Spendy/actions/workflows/verify.yml)
 
-Controle de gastos do mês. Você informa o salário, lança gastos e entradas extras, e o painel mostra quanto entrou, quanto saiu, o saldo e o peso de cada categoria.
+Controle de gastos do mês. Você informa o salário e lança gastos e entradas extras. O painel mostra quanto entrou, quanto saiu e quanto sobrou. Um gráfico de rosca mostra o peso de cada categoria, e um calendário mostra em quais dias você gastou mais.
 
-![Painel do Spendy com salário, totais, gastos por categoria e lista de lançamentos](docs/painel.jpg)
+![Painel do Spendy com salário, totais, gráfico de rosca por categoria, calendário de gastos e lançamentos agrupados por dia](docs/painel.jpg)
 
 ## Funcionalidades
 
@@ -12,9 +12,11 @@ Controle de gastos do mês. Você informa o salário, lança gastos e entradas e
 | --- | --- |
 | Conta | Cadastro e login com e-mail e senha. Cada usuário só vê os próprios dados. |
 | Salário | Valor fixo do mês, somado às entradas extras no total de entradas. |
-| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia como subtítulo, com edição numa caixa sobre o painel e exclusão. Acima da lista, um calendário do mês de domingo a sábado: cada dia fica mais azul conforme o gasto e, ao passar o mouse ou tocar, mostra quantos lançamentos houve. |
+| Painel | Cartões de salário, total de entradas (com o valor das extras), total gasto e saldo. Setas ao lado do mês trocam o mês exibido. |
+| Gastos por categoria | Gráfico de rosca com o total no centro. Passar o mouse numa fatia mostra categoria, valor e porcentagem. Ao lado, uma barra por categoria com cor, valor e porcentagem, da maior para a menor. |
+| Calendário de gastos | Mês em semanas completas de domingo a sábado. Cada dia fica mais azul quanto mais você gastou, com legenda de "Menos" a "Mais". Passar o mouse ou tocar num dia mostra quantos lançamentos ele teve. |
+| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia da semana como subtítulo. Cada item tem botão de editar (abre uma caixa sobre o painel) e de excluir. |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
-| Painel | Cartões de salário, total de entradas, total gasto e saldo. Gráfico de rosca (mouse sobre a fatia mostra categoria, valor e porcentagem) e barras de gasto por categoria com valor, porcentagem e cor. Navegação entre meses. |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
 | Celular | Telas a partir de 320px sem rolagem lateral. No celular, "Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
 | Segurança | Senhas com BCrypt, token JWT de 7 dias, limite de 5 senhas erradas por minuto por IP, cadastro restrito a e-mails liberados e Content-Security-Policy no front. |
@@ -27,25 +29,6 @@ Controle de gastos do mês. Você informa o salário, lança gastos e entradas e
 | API (`backend/`) | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Flyway |
 | Banco | PostgreSQL 17 |
 | Testes | Vitest, Testing Library, MSW, JUnit 5, Mockito, Testcontainers |
-
-## Rodar na sua máquina
-
-Requisitos: Node 22+, Java 21+ e Docker Desktop aberto.
-
-```bash
-# 1. Dependências do front
-cd frontend && npm install && cd ..
-
-# 2. API na porta 8080, com Postgres em container (porta 5433, dados guardados entre reinícios)
-node scripts/dev-api.mjs
-
-# 3. Front na porta 5173 (outro terminal)
-cd frontend && npm run dev
-```
-
-Abra http://localhost:5173 e crie uma conta.
-
-Para abrir no celular, com o celular no mesmo Wi-Fi, troque o passo 3 por `node scripts/dev-web-lan.mjs`. O script mostra o endereço a digitar no celular.
 
 ## Testes
 
@@ -73,6 +56,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | README com captura nova do painel, descrição atualizada e sem a seção de rodar localmente. |
 | 18/12/2026 | Calendário de gastos do mês acima dos lançamentos: dia mais azul conforme o gasto, com quantidade de lançamentos ao passar o mouse. |
 | 18/12/2026 | Gráfico de rosca nos gastos por categoria e botões com animação de clique e cursor de mãozinha. |
 | 18/12/2026 | Nome Spendy no título e na aba, botão "Novo" sem o +, categorias em ordem alfabética e lançamentos agrupados por dia. |
