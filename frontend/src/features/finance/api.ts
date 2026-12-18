@@ -61,6 +61,8 @@ export type NewTransaction = {
 
 export type NewCategory = { type: TransactionType; name: string; color: string }
 
+export type CategoryChanges = { id: string; name: string; color: string }
+
 const keys = {
   me: ['me'] as const,
   categories: ['categories'] as const,
@@ -85,7 +87,39 @@ export function useCreateCategory() {
   return useMutation({
     mutationFn: (input: NewCategory) =>
       http('/api/categories', { method: 'POST', body: input, schema: categorySchema }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories }),
+    onSuccess: (created) => {
+      // Entra no cache na hora: o formulário de lançamento já pode selecioná-la.
+      queryClient.setQueryData<Category[]>(keys.categories, (old) => old && [...old, created])
+      return queryClient.invalidateQueries({ queryKey: keys.categories })
+    },
+  })
+}
+
+/** Nome e cor aparecem também nos lançamentos e no resumo: invalida tudo. */
+function useInvalidateCategories() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all(
+      ['categories', 'summary', 'transactions'].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] }),
+      ),
+    )
+}
+
+export function useUpdateCategory() {
+  const invalidate = useInvalidateCategories()
+  return useMutation({
+    mutationFn: ({ id, ...input }: CategoryChanges) =>
+      http(`/api/categories/${id}`, { method: 'PUT', body: input, schema: categorySchema }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteCategory() {
+  const invalidate = useInvalidateCategories()
+  return useMutation({
+    mutationFn: (id: string) => http(`/api/categories/${id}`, { method: 'DELETE' }),
+    onSuccess: invalidate,
   })
 }
 
@@ -119,6 +153,15 @@ export function useCreateTransaction() {
   return useMutation({
     mutationFn: (input: NewTransaction) =>
       http('/api/transactions', { method: 'POST', body: input, schema: transactionSchema }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdateTransaction() {
+  const invalidate = useInvalidateFinance()
+  return useMutation({
+    mutationFn: ({ id, ...input }: NewTransaction & { id: string }) =>
+      http(`/api/transactions/${id}`, { method: 'PUT', body: input, schema: transactionSchema }),
     onSuccess: invalidate,
   })
 }

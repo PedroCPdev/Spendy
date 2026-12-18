@@ -1,7 +1,7 @@
 # Estado
 
-**Última Atualização:** 2026-12-17
-**Trabalho Atual:** controle-gastos
+**Última Atualização:** 2026-12-18
+**Trabalho Atual:** edicao
 
 ---
 
@@ -48,6 +48,13 @@
 **Trade-off:** o contador zera quando a API reinicia. O IP vem do último valor do X-Forwarded-For; se o Render tiver mais de um proxy, usuários diferentes podem dividir o mesmo contador.
 **Impacto:** `ALLOWED_EMAILS` precisa ser configurado no Render. A CSP libera só `https://*.onrender.com` para a API.
 
+### AD-007: Excluir categoria move os lançamentos para "Outros" (2026-12-18)
+
+**Decisão:** `DELETE /api/categories/{id}` move os lançamentos para a padrão "Outros" do mesmo tipo (`…0109` gasto, `…0205` entrada) e apaga a categoria, na mesma transação.
+**Razão:** bloquear a exclusão obrigaria o usuário a reclassificar lançamentos um a um; apagar os lançamentos perderia dinheiro registrado.
+**Trade-off:** a categoria original de cada lançamento se perde. A caixa de confirmação avisa antes.
+**Impacto:** depende dos ids fixos da migração V2. O tipo de categoria e de lançamento não muda na edição.
+
 ---
 
 ## Bloqueios Ativos
@@ -88,9 +95,7 @@ Nenhum.
 
 ## Ideias Adiadas
 
-- [ ] Editar e excluir categoria personalizada — Capturada durante: categorias
 - [ ] Playwright e2e do fluxo login → lançar gasto, contra a API real — Capturada durante: controle-gastos
-- [ ] Editar lançamento existente — Capturada durante: controle-gastos
 - [ ] IT do cadastro simultâneo contra o Postgres real (auditor r2, consider) — Capturada durante: controle-gastos
 
 ---

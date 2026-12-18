@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { currentMonth, monthLabel, shiftMonth } from '../../lib/money'
 import { useAuth } from '../auth/useAuth'
+import { Modal } from '../../components'
 import { useMe, useSummary, useTransactions } from './api'
+import { CategoryForm } from './CategoryForm'
 import { CategoryBreakdown } from './CategoryBreakdown'
 import { NewMenu } from './NewMenu'
 import { SidePanel } from './SidePanel'
@@ -18,7 +20,13 @@ export function Dashboard() {
   const summary = useSummary(month)
   const transactions = useTransactions(month)
 
-  const openPanel = (next: PanelTab) => {
+  const [creatingCategory, setCreatingCategory] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  // "Categoria" abre uma caixa: trocar a aba apagaria o lançamento sendo digitado.
+  const onNew = (next: PanelTab) => {
+    setNotice(null)
+    if (next === 'CATEGORY') return setCreatingCategory(true)
     setTab(next)
     setPanelOpen(true)
   }
@@ -71,7 +79,7 @@ export function Dashboard() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <NewMenu onSelect={openPanel} />
+            <NewMenu onSelect={onNew} />
             <button
               type="button"
               onClick={signOut}
@@ -81,6 +89,23 @@ export function Dashboard() {
             </button>
           </div>
         </header>
+
+        {notice && (
+          <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+            {notice}
+          </p>
+        )}
+        {creatingCategory && (
+          <Modal title="Nova categoria" onClose={() => setCreatingCategory(false)}>
+            <CategoryForm
+              onDone={(created) => {
+                setCreatingCategory(false)
+                setNotice(`Categoria "${created.name}" criada.`)
+              }}
+              onCancel={() => setCreatingCategory(false)}
+            />
+          </Modal>
+        )}
 
         {failed ? (
           <div

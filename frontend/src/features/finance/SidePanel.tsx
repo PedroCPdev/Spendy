@@ -1,4 +1,4 @@
-import { CategoryForm } from './CategoryForm'
+import { CategoryManager } from './CategoryManager'
 import { SalaryForm } from './SalaryForm'
 import { TransactionForm } from './TransactionForm'
 
@@ -40,9 +40,9 @@ export function SidePanel({ tab, onTab }: { tab: PanelTab; onTab: (tab: PanelTab
         {tab === 'SALARY' ? (
           <SalaryForm />
         ) : tab === 'CATEGORY' ? (
-          <CategoryForm />
+          <CategoryManager />
         ) : (
-          <TransactionForm key={tab} type={tab} onNewCategory={() => onTab('CATEGORY')} />
+          <TransactionForm key={tab} type={tab} />
         )}
       </div>
     </section>

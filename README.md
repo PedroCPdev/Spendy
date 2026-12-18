@@ -12,10 +12,10 @@ Controle de gastos do mês. Você informa o salário, lança gastos e entradas e
 | --- | --- |
 | Conta | Cadastro e login com e-mail e senha. Cada usuário só vê os próprios dados. |
 | Salário | Valor fixo do mês, somado às entradas extras no total de entradas. |
-| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, com exclusão. |
-| Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra). |
+| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, com edição numa caixa sobre o painel e exclusão. |
+| Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Ao excluir, os lançamentos dela passam para "Outros". |
 | Painel | Cartões de salário, total de entradas, total gasto e saldo. Barras de gasto por categoria com valor, porcentagem e cor. Navegação entre meses. |
-| Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "+ Novo". |
+| Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "+ Novo". "+ Nova categoria" e "+ Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
 | Segurança | Senhas com BCrypt, token JWT de 7 dias, limite de 5 senhas erradas por minuto por IP, cadastro restrito a e-mails liberados e Content-Security-Policy no front. |
 
 ## Stack
@@ -72,6 +72,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | Editar lançamentos, editar e excluir categorias, e criar categoria numa caixa sem trocar de aba. |
 | 18/12/2026 | CI/CD: o front e a API só são publicados depois que o `verify` passa. Guia em `docs/deploy.md`. |
 | 18/12/2026 | Limite de tentativas no login, cadastro só para e-mails liberados e cabeçalhos de segurança no front. |
 | 18/12/2026 | Banco local com dados guardados entre reinícios e acesso pelo celular na mesma rede. |

@@ -13,7 +13,7 @@ As 14 categorias fixas não cobrem todos os gastos do usuário (ex.: "Pet", "Aca
 
 | Feature | Motivo |
 | --- | --- |
-| Editar ou excluir categoria | Próxima iteração; exige decidir o que fazer com os lançamentos dela |
+| Editar ou excluir categoria | Entregue na feature `edicao` (CAT-09..12) |
 | Trocar a cor das categorias padrão | As padrão são compartilhadas entre usuários |
 
 ---
@@ -50,7 +50,7 @@ As 14 categorias fixas não cobrem todos os gastos do usuário (ex.: "Pet", "Aca
 | CAT-05 | P1: Criar categoria | inline | TransactionRepository.totalsByCategory, CategoryBreakdown.tsx, TransactionList.tsx | SummaryServiceTest › sum02_*, ApiIT › cat05_*, categories.test › CAT-05 | evidencias/verify-build.txt | Verificado |
 | CAT-06 | P1: Criar categoria | inline | CategoryRepository.findVisible, TransactionForm.tsx | ApiIT › cat06_*, categories.test › CAT-06 | evidencias/verify-build.txt | Verificado |
 | CAT-07 | P1: Criar categoria | inline | db/migration/V2__categorias.sql | MigrationIT › cat07_* | evidencias/verify-build.txt | Verificado |
-| CAT-08 | P1: Criar categoria | inline | NewMenu.tsx, SidePanel.tsx, TransactionForm.tsx | categories.test › CAT-08, forms.test › TRX-07 | evidencias/verify-build.txt | Verificado |
+| CAT-08 | P1: Criar categoria | inline | NewMenu.tsx, SidePanel.tsx, TransactionForm.tsx | forms.test › TRX-07 | evidencias/verify-build.txt | Substituído por CAT-13 e CAT-14 (feature edicao) |
 
 **Cobertura:** 8 de 8 Verificados com dupla evidência.
 

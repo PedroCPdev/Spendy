@@ -1,9 +1,14 @@
+import { useState } from 'react'
+import { Modal } from '../../components'
 import { formatMoney, shortDate } from '../../lib/money'
 import { useDeleteTransaction } from './api'
 import type { Transaction } from './api'
+import { TransactionForm } from './TransactionForm'
 
 export function TransactionList({ items }: { items: Transaction[] }) {
   const remove = useDeleteTransaction()
+  const [editing, setEditing] = useState<Transaction | null>(null)
+  const close = () => setEditing(null)
 
   return (
     <section
@@ -46,6 +51,14 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                 </span>
                 <button
                   type="button"
+                  aria-label={`Editar ${t.description}`}
+                  onClick={() => setEditing(t)}
+                  className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
+                >
+                  ✎
+                </button>
+                <button
+                  type="button"
                   aria-label={`Excluir ${t.description}`}
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(t.id)}
@@ -57,6 +70,19 @@ export function TransactionList({ items }: { items: Transaction[] }) {
             )
           })}
         </ul>
+      )}
+      {editing && (
+        <Modal
+          title={editing.type === 'EXPENSE' ? 'Editar gasto' : 'Editar entrada'}
+          onClose={close}
+        >
+          <TransactionForm
+            type={editing.type}
+            transaction={editing}
+            onDone={close}
+            onCancel={close}
+          />
+        </Modal>
       )}
     </section>
   )

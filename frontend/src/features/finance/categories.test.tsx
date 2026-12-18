@@ -92,15 +92,4 @@ describe('categorias personalizadas', () => {
     expect(await within(select).findByRole('option', { name: 'Freelance' })).toBeInTheDocument()
     expect(within(select).queryByRole('option', { name: 'Pet' })).toBeNull()
   })
-
-  it('CAT-08: "+ Nova categoria" no gasto e opção do dropdown abrem o formulário', async () => {
-    renderApp()
-    await userEvent.click(await screen.findByRole('button', { name: '+ Nova categoria' }))
-    expect(screen.getByRole('form', { name: 'Nova categoria' })).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('tab', { name: 'Gasto' }))
-    await userEvent.click(screen.getByRole('button', { name: /Novo/ }))
-    await userEvent.click(screen.getByRole('menuitem', { name: /Categoria/ }))
-    expect(screen.getByRole('tab', { name: 'Categoria' })).toHaveAttribute('aria-selected', 'true')
-  })
 })

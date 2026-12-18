@@ -29,7 +29,9 @@
 
 - Categoria personalizada com cor
 
-**edicao-lancamentos** - PLANNED
+**edicao** - COMPLETE
+
+- Editar lançamento, editar e excluir categoria, criar categoria em caixa
 **graficos-historicos** - PLANNED
 
 ---
