@@ -7,8 +7,9 @@ import java.util.UUID;
 public record TransactionResponse(
         UUID id,
         TransactionType type,
-        Category category,
-        String categoryLabel,
+        UUID categoryId,
+        String categoryName,
+        String categoryColor,
         String description,
         BigDecimal amount,
         LocalDate date) {
@@ -17,8 +18,9 @@ public record TransactionResponse(
         return new TransactionResponse(
                 t.getId(),
                 t.getType(),
-                t.getCategory(),
-                t.getCategory().label(),
+                t.getCategory().getId(),
+                t.getCategory().getName(),
+                t.getCategory().getColor(),
                 t.getDescription(),
                 t.getAmount(),
                 t.getOccurredOn());

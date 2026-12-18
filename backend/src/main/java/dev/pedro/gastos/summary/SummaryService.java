@@ -37,10 +37,10 @@ public class SummaryService {
         var totalIncome = salary.add(extraIncome);
 
         var byCategory = totals.stream()
-                .filter(t -> t.getCategory().type() == TransactionType.EXPENSE)
+                .filter(t -> t.getType() == TransactionType.EXPENSE)
                 .sorted(Comparator.comparing(CategoryTotal::getTotal).reversed())
                 .map(t -> new CategoryShare(
-                        t.getCategory(), t.getCategory().label(), t.getTotal(), percent(t.getTotal(), expenses)))
+                        t.getCategoryId(), t.getName(), t.getColor(), t.getTotal(), percent(t.getTotal(), expenses)))
                 .toList();
 
         return new MonthlySummary(
@@ -55,7 +55,7 @@ public class SummaryService {
 
     private static BigDecimal sum(List<CategoryTotal> totals, TransactionType type) {
         return totals.stream()
-                .filter(t -> t.getCategory().type() == type)
+                .filter(t -> t.getType() == type)
                 .map(CategoryTotal::getTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

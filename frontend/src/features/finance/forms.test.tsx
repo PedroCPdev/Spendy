@@ -36,7 +36,7 @@ describe('formulários do menu lateral', () => {
     expect(await screen.findByText('Gasto adicionado.')).toBeInTheDocument()
     expect(body).toMatchObject({
       type: 'EXPENSE',
-      category: 'EDUCACAO',
+      categoryId: 'c-educacao',
       description: 'Curso',
       amount: 1234.5,
     })
@@ -57,7 +57,7 @@ describe('formulários do menu lateral', () => {
   it('TRX-03: erro de campo vindo da API aparece no campo', async () => {
     server.use(
       http.post(`${API}/api/transactions`, () =>
-        problem(400, 'Dados inválidos', { category: 'Categoria não pertence a este tipo' }),
+        problem(400, 'Dados inválidos', { categoryId: 'Categoria não pertence a este tipo' }),
       ),
     )
     renderApp()
@@ -87,7 +87,7 @@ describe('formulários do menu lateral', () => {
     await userEvent.click(within(form).getByRole('button', { name: 'Adicionar entrada' }))
 
     expect(await screen.findByText('Entrada adicionada.')).toBeInTheDocument()
-    expect(body).toMatchObject({ type: 'INCOME', category: 'FREELANCE', amount: 500 })
+    expect(body).toMatchObject({ type: 'INCOME', categoryId: 'c-freelance', amount: 500 })
   })
 
   it('SAL-01: salva o salário mensal', async () => {
@@ -122,7 +122,7 @@ describe('formulários do menu lateral', () => {
     ).toBeInTheDocument()
   })
 
-  it('TRX-07: dropdown "Novo" oferece Gasto, Entrada e Salário e abre o formulário', async () => {
+  it('TRX-07: dropdown "Novo" oferece Gasto, Entrada, Salário e Categoria e abre o formulário', async () => {
     renderApp()
     await userEvent.click(await screen.findByRole('button', { name: /Novo/ }))
     const menu = screen.getByRole('menu')
@@ -134,6 +134,7 @@ describe('formulários do menu lateral', () => {
       expect.stringContaining('Gasto'),
       expect.stringContaining('Entrada'),
       expect.stringContaining('Salário'),
+      expect.stringContaining('Categoria'),
     ])
 
     await userEvent.click(within(menu).getByRole('menuitem', { name: /Salário/ }))

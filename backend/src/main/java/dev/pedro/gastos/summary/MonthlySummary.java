@@ -1,8 +1,8 @@
 package dev.pedro.gastos.summary;
 
-import dev.pedro.gastos.transactions.Category;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 public record MonthlySummary(
         String month,
@@ -13,5 +13,5 @@ public record MonthlySummary(
         BigDecimal balance,
         List<CategoryShare> byCategory) {
 
-    public record CategoryShare(Category category, String label, BigDecimal total, BigDecimal percent) {}
+    public record CategoryShare(UUID categoryId, String name, String color, BigDecimal total, BigDecimal percent) {}
 }

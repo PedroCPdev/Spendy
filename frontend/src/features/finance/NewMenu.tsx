@@ -5,6 +5,7 @@ const OPTIONS: { id: PanelTab; label: string; hint: string }[] = [
   { id: 'EXPENSE', label: 'Gasto', hint: 'Comida, transporte, lazer...' },
   { id: 'INCOME', label: 'Entrada', hint: 'Freelance, reembolso...' },
   { id: 'SALARY', label: 'Salário', hint: 'Valor fixo do mês' },
+  { id: 'CATEGORY', label: 'Categoria', hint: 'Nome e cor à sua escolha' },
 ]
 
 /** Botão dropdown "Novo": escolhe qual formulário abrir no menu lateral. */

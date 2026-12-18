@@ -64,6 +64,8 @@ O usuário não sabe quanto gasta por categoria nem quanto sobra do salário no 
 6. TRX-06: QUANDO o mês não tem lançamentos ENTÃO a lista DEVE mostrar "Nenhum lançamento neste mês".
 7. TRX-07: QUANDO o usuário abre o botão "Novo" ENTÃO o dropdown DEVE oferecer "Gasto", "Entrada" e "Salário", e cada opção DEVE abrir o formulário correspondente no menu lateral.
 
+> Atualizado em 2026-12-17 pela feature `categorias`: as categorias abaixo são as padrão; o usuário pode criar outras com cor. O lançamento usa `categoryId`, e o dropdown "Novo" também oferece "Categoria".
+
 **Categorias de gasto:** Comida, Transporte, Lazer, Educação, Saúde, Moradia, Contas, Compras, Outros.
 **Categorias de entrada:** Freelance, Investimentos, Presente, Reembolso, Outros.
 

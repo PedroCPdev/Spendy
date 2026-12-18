@@ -10,11 +10,20 @@ const userSchema = z.object({
   salary: z.number(),
 })
 
+const categorySchema = z.object({
+  id: z.string(),
+  type: z.enum(['INCOME', 'EXPENSE']),
+  name: z.string(),
+  color: z.string(),
+  custom: z.boolean(),
+})
+
 const transactionSchema = z.object({
   id: z.string(),
   type: z.enum(['INCOME', 'EXPENSE']),
-  category: z.string(),
-  categoryLabel: z.string(),
+  categoryId: z.string(),
+  categoryName: z.string(),
+  categoryColor: z.string(),
   description: z.string(),
   amount: z.number(),
   date: z.string(),
@@ -28,29 +37,56 @@ const summarySchema = z.object({
   totalExpenses: z.number(),
   balance: z.number(),
   byCategory: z.array(
-    z.object({ category: z.string(), label: z.string(), total: z.number(), percent: z.number() }),
+    z.object({
+      categoryId: z.string(),
+      name: z.string(),
+      color: z.string(),
+      total: z.number(),
+      percent: z.number(),
+    }),
   ),
 })
 
+export type Category = z.infer<typeof categorySchema>
 export type Transaction = z.infer<typeof transactionSchema>
 export type MonthlySummary = z.infer<typeof summarySchema>
 
 export type NewTransaction = {
   type: TransactionType
-  category: string
+  categoryId: string
   description: string
   amount: number
   date: string
 }
 
+export type NewCategory = { type: TransactionType; name: string; color: string }
+
 const keys = {
   me: ['me'] as const,
+  categories: ['categories'] as const,
   summary: (month: string) => ['summary', month] as const,
   transactions: (month: string) => ['transactions', month] as const,
 }
 
 export function useMe() {
   return useQuery({ queryKey: keys.me, queryFn: () => http('/api/me', { schema: userSchema }) })
+}
+
+export function useCategories() {
+  return useQuery({
+    queryKey: keys.categories,
+    queryFn: () => http('/api/categories', { schema: z.array(categorySchema) }),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+export function useCreateCategory() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: NewCategory) =>
+      http('/api/categories', { method: 'POST', body: input, schema: categorySchema }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.categories }),
+  })
 }
 
 export function useSummary(month: string) {

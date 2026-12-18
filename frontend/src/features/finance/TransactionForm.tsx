@@ -6,21 +6,28 @@ import { Button, Field, inputClass } from '../../components'
 import { ApiError } from '../../lib/http'
 import { todayIso } from '../../lib/money'
 import { amountField, parseAmount } from './amount'
-import { useCreateTransaction } from './api'
-import { categoriesFor } from './categories'
+import { useCategories, useCreateTransaction } from './api'
 import type { TransactionType } from './categories'
 
 const schema = z.object({
   description: z.string().trim().min(1, 'Informe a descrição').max(120, 'Descrição muito longa'),
   amount: amountField({ allowZero: false, label: 'um valor' }),
-  category: z.string().min(1, 'Escolha a categoria'),
+  categoryId: z.string().min(1, 'Escolha a categoria'),
   date: z.string().min(1, 'Informe a data'),
 })
 
 type FormValues = z.infer<typeof schema>
 
-export function TransactionForm({ type }: { type: TransactionType }) {
+export function TransactionForm({
+  type,
+  onNewCategory,
+}: {
+  type: TransactionType
+  onNewCategory: () => void
+}) {
   const create = useCreateTransaction()
+  const categories = useCategories()
+  const options = (categories.data ?? []).filter((c) => c.type === type)
   const [saved, setSaved] = useState(false)
   const isExpense = type === 'EXPENSE'
   const {
@@ -31,14 +38,14 @@ export function TransactionForm({ type }: { type: TransactionType }) {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { description: '', amount: '', category: '', date: todayIso() },
+    defaultValues: { description: '', amount: '', categoryId: '', date: todayIso() },
   })
 
   const onSubmit = handleSubmit(async (values) => {
     setSaved(false)
     try {
       await create.mutateAsync({ ...values, type, amount: parseAmount(values.amount) ?? 0 })
-      reset({ description: '', amount: '', category: values.category, date: values.date })
+      reset({ description: '', amount: '', categoryId: values.categoryId, date: values.date })
       setSaved(true)
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
@@ -90,20 +97,27 @@ export function TransactionForm({ type }: { type: TransactionType }) {
           />
         </Field>
       </div>
-      <Field label="Categoria" htmlFor={`${prefix}-category`} error={errors.category?.message}>
+      <Field label="Categoria" htmlFor={`${prefix}-category`} error={errors.categoryId?.message}>
         <select
           id={`${prefix}-category`}
           className={inputClass}
-          aria-invalid={!!errors.category}
-          {...register('category')}
+          aria-invalid={!!errors.categoryId}
+          {...register('categoryId')}
         >
-          <option value="">Escolha...</option>
-          {categoriesFor(type).map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
+          <option value="">{categories.isPending ? 'Carregando...' : 'Escolha...'}</option>
+          {options.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
             </option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={onNewCategory}
+          className="text-xs font-medium text-indigo-600 hover:underline"
+        >
+          + Nova categoria
+        </button>
       </Field>
       {errors.root && (
         <p role="alert" className="text-sm text-rose-600">

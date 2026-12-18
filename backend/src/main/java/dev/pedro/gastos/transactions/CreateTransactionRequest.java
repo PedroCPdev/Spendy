@@ -7,10 +7,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record CreateTransactionRequest(
         @NotNull(message = "Informe o tipo") TransactionType type,
-        @NotNull(message = "Escolha a categoria") Category category,
+        @NotNull(message = "Escolha a categoria") UUID categoryId,
 
         @NotBlank(message = "Informe a descrição") @Size(max = 120, message = "Descrição muito longa")
         String description,

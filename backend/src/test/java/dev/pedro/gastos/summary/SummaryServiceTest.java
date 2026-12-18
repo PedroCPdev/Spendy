@@ -5,9 +5,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-import dev.pedro.gastos.transactions.Category;
 import dev.pedro.gastos.transactions.TransactionRepository;
 import dev.pedro.gastos.transactions.TransactionRepository.CategoryTotal;
+import dev.pedro.gastos.transactions.TransactionType;
 import dev.pedro.gastos.users.User;
 import dev.pedro.gastos.users.UserService;
 import java.math.BigDecimal;
@@ -37,10 +37,23 @@ class SummaryServiceTest {
         when(repository.totalsByCategory(eq(userId), any(), any())).thenReturn(List.of(totals));
     }
 
-    private static CategoryTotal total(Category category, String value) {
+    private static CategoryTotal total(TransactionType type, String name, String color, String value) {
+        var id = UUID.randomUUID();
         return new CategoryTotal() {
-            public Category getCategory() {
-                return category;
+            public UUID getCategoryId() {
+                return id;
+            }
+
+            public String getName() {
+                return name;
+            }
+
+            public String getColor() {
+                return color;
+            }
+
+            public TransactionType getType() {
+                return type;
             }
 
             public BigDecimal getTotal() {
@@ -52,7 +65,9 @@ class SummaryServiceTest {
     @Test
     @DisplayName("SUM-01: soma salário e entradas extras e calcula o saldo")
     void sum01_calculaTotaisESaldo() {
-        totals(total(Category.FREELANCE, "500.00"), total(Category.COMIDA, "800.00"));
+        totals(
+                total(TransactionType.INCOME, "Freelance", "#10b981", "500.00"),
+                total(TransactionType.EXPENSE, "Comida", "#f97316", "800.00"));
 
         var summary = service.monthly(userId, YearMonth.of(2026, 12));
 
@@ -64,17 +79,18 @@ class SummaryServiceTest {
     }
 
     @Test
-    @DisplayName("SUM-02: categorias de gasto ordenadas do maior para o menor com porcentagem")
+    @DisplayName("SUM-02: categorias de gasto ordenadas do maior para o menor com porcentagem e cor")
     void sum02_ordenaCategoriasComPorcentagem() {
-        totals(total(Category.LAZER, "100.00"), total(Category.MORADIA, "300.00"), total(Category.PRESENTE, "50"));
+        totals(
+                total(TransactionType.EXPENSE, "Lazer", "#d946ef", "100.00"),
+                total(TransactionType.EXPENSE, "Pet", "#ff8800", "300.00"),
+                total(TransactionType.INCOME, "Presente", "#84cc16", "50"));
 
         var byCategory = service.monthly(userId, YearMonth.of(2026, 12)).byCategory();
 
-        assertThat(byCategory)
-                .extracting(MonthlySummary.CategoryShare::category)
-                .containsExactly(Category.MORADIA, Category.LAZER);
+        assertThat(byCategory).extracting(MonthlySummary.CategoryShare::name).containsExactly("Pet", "Lazer");
         assertThat(byCategory.get(0).percent()).isEqualByComparingTo("75.0");
-        assertThat(byCategory.get(0).label()).isEqualTo("Moradia");
+        assertThat(byCategory.get(0).color()).isEqualTo("#ff8800");
     }
 
     @Test

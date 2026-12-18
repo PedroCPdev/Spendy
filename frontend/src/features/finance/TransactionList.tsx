@@ -1,7 +1,6 @@
 import { formatMoney, shortDate } from '../../lib/money'
 import { useDeleteTransaction } from './api'
 import type { Transaction } from './api'
-import { categoryColor } from './categories'
 
 export function TransactionList({ items }: { items: Transaction[] }) {
   const remove = useDeleteTransaction()
@@ -33,8 +32,11 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800">{t.description}</p>
                   <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
-                    <span className={`size-2 rounded-full ${categoryColor(t.category)}`} />
-                    {t.categoryLabel}
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ backgroundColor: t.categoryColor }}
+                    />
+                    {t.categoryName}
                   </span>
                 </div>
                 <span

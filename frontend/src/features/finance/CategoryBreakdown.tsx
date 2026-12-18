@@ -1,6 +1,5 @@
 import { formatMoney } from '../../lib/money'
 import type { MonthlySummary } from './api'
-import { categoryColor } from './categories'
 
 export function CategoryBreakdown({ items }: { items: MonthlySummary['byCategory'] }) {
   return (
@@ -16,11 +15,11 @@ export function CategoryBreakdown({ items }: { items: MonthlySummary['byCategory
       ) : (
         <ul className="mt-4 space-y-3">
           {items.map((item) => (
-            <li key={item.category}>
+            <li key={item.categoryId}>
               <div className="flex items-baseline justify-between text-sm">
                 <span className="flex items-center gap-2 font-medium text-slate-700">
-                  <span className={`size-2.5 rounded-full ${categoryColor(item.category)}`} />
-                  {item.label}
+                  <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                  {item.name}
                 </span>
                 <span className="tabular-nums text-slate-600">
                   {formatMoney(item.total)}{' '}
@@ -31,8 +30,9 @@ export function CategoryBreakdown({ items }: { items: MonthlySummary['byCategory
               </div>
               <div className="mt-1.5 h-2 rounded-full bg-slate-100">
                 <div
-                  className={`h-2 rounded-full ${categoryColor(item.category)}`}
-                  style={{ width: `${Math.min(item.percent, 100)}%` }}
+                  className="h-2 rounded-full"
+                  data-testid="category-bar"
+                  style={{ width: `${Math.min(item.percent, 100)}%`, backgroundColor: item.color }}
                 />
               </div>
             </li>

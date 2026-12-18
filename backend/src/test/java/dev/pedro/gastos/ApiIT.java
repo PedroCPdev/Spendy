@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,15 @@ class ApiIT {
 
     @Autowired
     MockMvc mvc;
+
+    /** Ids fixos das categorias padrão criadas pela migração V2. */
+    static final Map<String, String> CAT = Map.of(
+            "COMIDA", "00000000-0000-0000-0000-000000000101",
+            "TRANSPORTE", "00000000-0000-0000-0000-000000000102",
+            "LAZER", "00000000-0000-0000-0000-000000000103",
+            "SAUDE", "00000000-0000-0000-0000-000000000105",
+            "CONTAS", "00000000-0000-0000-0000-000000000107",
+            "FREELANCE", "00000000-0000-0000-0000-000000000201");
 
     private String register() throws Exception {
         var email = "u" + UUID.randomUUID() + "@mail.com";
@@ -49,9 +59,11 @@ class ApiIT {
     }
 
     private String createTx(String token, String type, String category, String amount, String date) throws Exception {
-        var body = mvc.perform(
-                        auth(json(post("/api/transactions"), """
-                        {"type":"%s","category":"%s","description":"Teste","amount":%s,"date":"%s"}""".formatted(type, category, amount, date)), token))
+        var body = mvc.perform(auth(
+                        json(post("/api/transactions"), """
+                        {"type":"%s","categoryId":"%s","description":"Teste","amount":%s,"date":"%s"}""".formatted(
+                                        type, CAT.getOrDefault(category, category), amount, date)),
+                        token))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -153,8 +165,9 @@ class ApiIT {
         mvc.perform(auth(get("/api/transactions").param("month", "2026-12"), token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].category").value("COMIDA"))
-                .andExpect(jsonPath("$[0].categoryLabel").value("Comida"))
+                .andExpect(jsonPath("$[0].categoryId").value(CAT.get("COMIDA")))
+                .andExpect(jsonPath("$[0].categoryName").value("Comida"))
+                .andExpect(jsonPath("$[0].categoryColor").value("#f97316"))
                 .andExpect(jsonPath("$[0].amount").value(35.90));
     }
 
@@ -172,14 +185,14 @@ class ApiIT {
     void trx03_validacoes() throws Exception {
         var token = register();
         mvc.perform(auth(json(post("/api/transactions"), """
-                        {"type":"EXPENSE","category":"COMIDA","description":"","amount":0,"date":"2026-12-01"}"""), token))
+                        {"type":"EXPENSE","categoryId":"00000000-0000-0000-0000-000000000101","description":"","amount":0,"date":"2026-12-01"}"""), token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.amount").value("O valor precisa ser maior que zero"))
                 .andExpect(jsonPath("$.errors.description").exists());
         mvc.perform(auth(json(post("/api/transactions"), """
-                        {"type":"EXPENSE","category":"FREELANCE","description":"x","amount":1,"date":"2026-12-01"}"""), token))
+                        {"type":"EXPENSE","categoryId":"00000000-0000-0000-0000-000000000201","description":"x","amount":1,"date":"2026-12-01"}"""), token))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.category").exists());
+                .andExpect(jsonPath("$.errors.categoryId").exists());
         mvc.perform(auth(get("/api/transactions").param("month", "dezembro"), token))
                 .andExpect(status().isBadRequest());
     }
@@ -236,7 +249,100 @@ class ApiIT {
                 .andExpect(jsonPath("$.totalExpenses").value(400))
                 .andExpect(jsonPath("$.balance").value(3100))
                 .andExpect(jsonPath("$.byCategory", hasSize(2)))
-                .andExpect(jsonPath("$.byCategory[0].category").value("COMIDA"))
+                .andExpect(jsonPath("$.byCategory[0].name").value("Comida"))
                 .andExpect(jsonPath("$.byCategory[0].percent").value(75.0));
+    }
+
+    private String createCategory(String token, String type, String name, String color) throws Exception {
+        var body = mvc.perform(auth(json(post("/api/categories"), """
+                        {"type":"%s","name":"%s","color":"%s"}""".formatted(type, name, color)), token))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return JsonPath.read(body, "$.id");
+    }
+
+    @Test
+    @DisplayName("CAT-01: categoria criada aparece na lista e aceita lançamentos")
+    void cat01_criaEUsaCategoria() throws Exception {
+        var token = register();
+        var pet = createCategory(token, "EXPENSE", "Pet", "#FF8800");
+        mvc.perform(auth(get("/api/categories"), token))
+                .andExpect(jsonPath("$[?(@.id == '%s')].color".formatted(pet)).value("#ff8800"))
+                .andExpect(jsonPath("$[?(@.id == '%s')].custom".formatted(pet)).value(true));
+        createTx(token, "EXPENSE", pet, "80", "2026-12-07");
+        mvc.perform(auth(get("/api/transactions").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$[0].categoryName").value("Pet"));
+    }
+
+    @Test
+    @DisplayName("CAT-02: nome repetido, inclusive de categoria padrão, responde 400")
+    void cat02_nomeRepetido() throws Exception {
+        var token = register();
+        mvc.perform(auth(json(post("/api/categories"), """
+                        {"type":"EXPENSE","name":"comida","color":"#000000"}"""), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").value("Já existe uma categoria com esse nome"));
+        createCategory(token, "EXPENSE", "Pet", "#000000");
+        mvc.perform(auth(json(post("/api/categories"), """
+                        {"type":"EXPENSE","name":"PET","color":"#111111"}"""), token)).andExpect(status().isBadRequest());
+        // Mesmo nome em outro tipo é permitido.
+        createCategory(token, "INCOME", "Pet", "#222222");
+    }
+
+    @Test
+    @DisplayName("CAT-03: nome vazio, nome longo e cor inválida respondem 400")
+    void cat03_validacoes() throws Exception {
+        var token = register();
+        mvc.perform(auth(json(post("/api/categories"), """
+                        {"type":"EXPENSE","name":"","color":"vermelho"}"""), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists())
+                .andExpect(jsonPath("$.errors.color").value("Cor inválida, use o formato #rrggbb"));
+        mvc.perform(auth(json(post("/api/categories"), """
+                        {"type":"EXPENSE","name":"%s","color":"#000000"}""".formatted("x".repeat(41))), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").value("Use no máximo 40 caracteres"));
+    }
+
+    @Test
+    @DisplayName("CAT-04: categoria de outro usuário não aparece nem pode ser usada")
+    void cat04_isolamento() throws Exception {
+        var ana = register();
+        var bia = register();
+        var pet = createCategory(ana, "EXPENSE", "Pet", "#ff8800");
+        mvc.perform(auth(get("/api/categories"), bia))
+                .andExpect(jsonPath("$[?(@.id == '%s')]".formatted(pet), hasSize(0)));
+        mvc.perform(auth(json(post("/api/transactions"), """
+                        {"type":"EXPENSE","categoryId":"%s","description":"x","amount":1,"date":"2026-12-01"}""".formatted(pet)), bia))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.categoryId").value("Categoria inválida"));
+    }
+
+    @Test
+    @DisplayName("CAT-05: resumo traz a cor de cada categoria")
+    void cat05_corNoResumo() throws Exception {
+        var token = register();
+        var pet = createCategory(token, "EXPENSE", "Pet", "#ff8800");
+        createTx(token, "EXPENSE", pet, "300", "2026-12-04");
+        createTx(token, "EXPENSE", "COMIDA", "100", "2026-12-05");
+        mvc.perform(auth(get("/api/summary").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$.byCategory[0].name").value("Pet"))
+                .andExpect(jsonPath("$.byCategory[0].color").value("#ff8800"))
+                .andExpect(jsonPath("$.byCategory[1].color").value("#f97316"));
+    }
+
+    @Test
+    @DisplayName("CAT-06: lista traz as 14 padrão primeiro e depois as do usuário")
+    void cat06_ordemDaLista() throws Exception {
+        var token = register();
+        createCategory(token, "EXPENSE", "Academia", "#123456");
+        mvc.perform(auth(get("/api/categories"), token))
+                .andExpect(jsonPath("$", hasSize(15)))
+                .andExpect(jsonPath("$[0].custom").value(false))
+                .andExpect(jsonPath("$[13].custom").value(false))
+                .andExpect(jsonPath("$[14].name").value("Academia"))
+                .andExpect(jsonPath("$[14].custom").value(true));
     }
 }

@@ -34,6 +34,13 @@
 **Razão:** o scaffold oficial passou a usar oxlint; trocar só adiciona dependências.
 **Impacto:** diverge da skill `stack-react-vite` (registrar no nova-stack).
 
+### AD-005: Categorias viram tabela com cor (2026-12-17)
+
+**Decisão:** tabela `categories` com as 14 padrão (sem dono, ids fixos) e as do usuário; `transactions.category_id` substitui o texto do enum.
+**Razão:** o usuário quis criar categorias e escolher a cor.
+**Trade-off:** editar e excluir categoria ficaram para depois; as padrão não mudam de cor.
+**Impacto:** a cor vem da API; a migração V2 converte lançamentos antigos (coberto por `MigrationIT`).
+
 ---
 
 ## Bloqueios Ativos
@@ -69,6 +76,7 @@ Nenhum.
 
 ## Ideias Adiadas
 
+- [ ] Editar e excluir categoria personalizada — Capturada durante: categorias
 - [ ] Playwright e2e do fluxo login → lançar gasto, contra a API real — Capturada durante: controle-gastos
 - [ ] Editar lançamento existente — Capturada durante: controle-gastos
 - [ ] IT do cadastro simultâneo contra o Postgres real (auditor r2, consider) — Capturada durante: controle-gastos

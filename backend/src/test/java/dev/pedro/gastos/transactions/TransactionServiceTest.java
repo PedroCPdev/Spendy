@@ -7,6 +7,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.pedro.gastos.categories.Category;
+import dev.pedro.gastos.categories.CategoryService;
 import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.shared.NotFoundException;
 import java.math.BigDecimal;
@@ -22,38 +24,54 @@ import org.mockito.Mockito;
 class TransactionServiceTest {
 
     private final TransactionRepository repository = Mockito.mock(TransactionRepository.class);
-    private final TransactionService service = new TransactionService(repository);
+    private final CategoryService categories = Mockito.mock(CategoryService.class);
+    private final TransactionService service = new TransactionService(repository, categories);
     private final UUID userId = UUID.randomUUID();
+    private final Category comida = new Category(null, TransactionType.EXPENSE, "Comida", "#f97316");
+    private final Category freelance = new Category(null, TransactionType.INCOME, "Freelance", "#10b981");
+
+    private CreateTransactionRequest expense(Category category) {
+        return new CreateTransactionRequest(
+                TransactionType.EXPENSE,
+                category.getId(),
+                " Mercado ",
+                new BigDecimal("120.50"),
+                LocalDate.of(2026, 12, 10));
+    }
 
     @Test
     @DisplayName("TRX-01: salva gasto do usuário com descrição sem espaços")
     void trx01_salvaGasto() {
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
         when(repository.save(any(Transaction.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        var saved = service.create(
-                userId,
-                new CreateTransactionRequest(
-                        TransactionType.EXPENSE,
-                        Category.COMIDA,
-                        " Mercado ",
-                        new BigDecimal("120.50"),
-                        LocalDate.of(2026, 12, 10)));
+        var saved = service.create(userId, expense(comida));
 
         assertThat(saved.getUserId()).isEqualTo(userId);
         assertThat(saved.getDescription()).isEqualTo("Mercado");
-        assertThat(saved.getCategory()).isEqualTo(Category.COMIDA);
+        assertThat(saved.getCategory()).isSameAs(comida);
     }
 
     @Test
     @DisplayName("TRX-03: rejeita categoria de entrada num gasto")
     void trx03_rejeitaCategoriaDeOutroTipo() {
-        var request = new CreateTransactionRequest(
-                TransactionType.EXPENSE, Category.FREELANCE, "Erro", BigDecimal.TEN, LocalDate.now());
+        when(categories.visible(userId, freelance.getId())).thenReturn(freelance);
 
-        assertThatThrownBy(() -> service.create(userId, request))
+        assertThatThrownBy(() -> service.create(userId, expense(freelance)))
                 .isInstanceOf(FieldValidationException.class)
                 .extracting("field")
-                .isEqualTo("category");
+                .isEqualTo("categoryId");
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("CAT-04: categoria de outro usuário não pode ser usada")
+    void cat04_naoUsaCategoriaAlheia() {
+        var alheia = new Category(UUID.randomUUID(), TransactionType.EXPENSE, "Pet", "#ff0000");
+        when(categories.visible(userId, alheia.getId()))
+                .thenThrow(new FieldValidationException("categoryId", "Categoria inválida"));
+
+        assertThatThrownBy(() -> service.create(userId, expense(alheia))).isInstanceOf(FieldValidationException.class);
         verify(repository, never()).save(any());
     }
 
@@ -61,7 +79,7 @@ class TransactionServiceTest {
     @DisplayName("TRX-04: lista pelo intervalo do mês inteiro")
     void trx04_listaPeloIntervaloDoMes() {
         var tx = new Transaction(
-                userId, TransactionType.EXPENSE, Category.LAZER, "Cinema", BigDecimal.TEN, LocalDate.of(2026, 2, 14));
+                userId, TransactionType.EXPENSE, comida, "Cinema", BigDecimal.TEN, LocalDate.of(2026, 2, 14));
         when(repository.findByUserIdAndOccurredOnBetweenOrderByOccurredOnDescCreatedAtDesc(
                         userId, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28)))
                 .thenReturn(List.of(tx));

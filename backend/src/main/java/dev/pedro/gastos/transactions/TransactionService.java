@@ -1,5 +1,6 @@
 package dev.pedro.gastos.transactions;
 
+import dev.pedro.gastos.categories.CategoryService;
 import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.shared.NotFoundException;
 import java.time.YearMonth;
@@ -12,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class TransactionService {
 
     private final TransactionRepository transactions;
+    private final CategoryService categories;
 
-    public TransactionService(TransactionRepository transactions) {
+    public TransactionService(TransactionRepository transactions, CategoryService categories) {
         this.transactions = transactions;
+        this.categories = categories;
     }
 
     @Transactional(readOnly = true)
@@ -25,16 +28,12 @@ public class TransactionService {
 
     @Transactional
     public Transaction create(UUID userId, CreateTransactionRequest request) {
-        if (request.category().type() != request.type()) {
-            throw new FieldValidationException("category", "Categoria não pertence a este tipo de lançamento");
+        var category = categories.visible(userId, request.categoryId());
+        if (category.getType() != request.type()) {
+            throw new FieldValidationException("categoryId", "Categoria não pertence a este tipo de lançamento");
         }
         return transactions.save(new Transaction(
-                userId,
-                request.type(),
-                request.category(),
-                request.description().trim(),
-                request.amount(),
-                request.date()));
+                userId, request.type(), category, request.description().trim(), request.amount(), request.date()));
     }
 
     @Transactional

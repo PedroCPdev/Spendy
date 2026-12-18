@@ -5,6 +5,28 @@ export const API = 'http://api.test'
 
 export const user = { id: 'u1', name: 'Pedro', email: 'pedro@mail.com', salary: 3000 }
 
+const cat = (
+  id: string,
+  type: 'EXPENSE' | 'INCOME',
+  name: string,
+  color: string,
+  custom = false,
+) => ({
+  id,
+  type,
+  name,
+  color,
+  custom,
+})
+
+export const categories = [
+  cat('c-comida', 'EXPENSE', 'Comida', '#f97316'),
+  cat('c-transporte', 'EXPENSE', 'Transporte', '#0ea5e9'),
+  cat('c-educacao', 'EXPENSE', 'Educação', '#6366f1'),
+  cat('c-freelance', 'INCOME', 'Freelance', '#10b981'),
+  cat('c-pet', 'EXPENSE', 'Pet', '#ff8800', true),
+]
+
 export const summary = {
   month: '2026-12',
   salary: 3000,
@@ -13,8 +35,8 @@ export const summary = {
   totalExpenses: 400,
   balance: 3100,
   byCategory: [
-    { category: 'COMIDA', label: 'Comida', total: 300, percent: 75 },
-    { category: 'TRANSPORTE', label: 'Transporte', total: 100, percent: 25 },
+    { categoryId: 'c-comida', name: 'Comida', color: '#f97316', total: 300, percent: 75 },
+    { categoryId: 'c-pet', name: 'Pet', color: '#ff8800', total: 100, percent: 25 },
   ],
 }
 
@@ -22,8 +44,9 @@ export const transactions = [
   {
     id: 't2',
     type: 'EXPENSE',
-    category: 'COMIDA',
-    categoryLabel: 'Comida',
+    categoryId: 'c-comida',
+    categoryName: 'Comida',
+    categoryColor: '#f97316',
     description: 'Mercado',
     amount: 300,
     date: '2026-12-20',
@@ -31,8 +54,9 @@ export const transactions = [
   {
     id: 't1',
     type: 'INCOME',
-    category: 'FREELANCE',
-    categoryLabel: 'Freelance',
+    categoryId: 'c-freelance',
+    categoryName: 'Freelance',
+    categoryColor: '#10b981',
     description: 'Site',
     amount: 500,
     date: '2026-12-03',
@@ -41,6 +65,7 @@ export const transactions = [
 
 export const defaultHandlers = [
   http.get(`${API}/api/me`, () => HttpResponse.json(user)),
+  http.get(`${API}/api/categories`, () => HttpResponse.json(categories)),
   http.get(`${API}/api/summary`, () => HttpResponse.json(summary)),
   http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
 ]

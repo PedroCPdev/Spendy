@@ -20,7 +20,7 @@ describe('painel do mês', () => {
     const items = within(section).getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('Comida')
     expect(items[0]).toHaveTextContent('75%')
-    expect(items[1]).toHaveTextContent('Transporte')
+    expect(items[1]).toHaveTextContent('Pet')
   })
 
   it('SUM-03: saldo negativo fica em vermelho com "Saldo negativo"', async () => {

@@ -1,0 +1,295 @@
+# verify build — 2026-12-18T00:21:39.508Z
+# cwd: C:\Users\pedro\Projetos\Spendy
+
+
+$ node --test scripts/keepalive.test.mjs
+✔ OPS-02: keepalive agendado a cada 10 minutos (0.9992ms)
+✔ OPS-02: keepalive chama /api/ping da API (0.2071ms)
+✔ OPS-02: keepalive chama a URL do front na Vercel (0.1733ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.2594
+
+$ cd frontend && npx tsc -b && npx prettier --check src && npx oxlint && npx vitest run --reporter=verbose
+Checking formatting...
+All matched files use Prettier code style!
+
+ RUN  v5.1.2 C:/Users/pedro/Projetos/Spendy/frontend
+
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: sem token mostra a tela de login 216ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-01: mostra salário, entradas, total gasto e saldo 487ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-02: categorias do maior para o menor, com porcentagem 501ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-03: saldo negativo fica em vermelho com "Saldo negativo" 136ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-03: saldo positivo não fica em vermelho 90ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-04: erro da API mostra "Tentar de novo" e recupera 228ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-01: adiciona gasto e o painel atualiza sem recarregar 1454ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: login certo guarda o token e abre o painel 1324ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-01: cria categoria com cor e ela aparece na seleção do gasto 1471ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-04: lista lançamentos do mês com categoria e sinal 109ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-03: valor zero e categoria vazia são barrados antes da API 332ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-04: trocar de mês busca o mês anterior 291ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-06: mês vazio mostra "Nenhum lançamento neste mês" 50ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-02: nome repetido mostra o erro da API no campo 504ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-05: excluir remove o item e recarrega o resumo 130ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-03: login errado mostra a mensagem da API e não guarda token 534ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-03: erro de campo vindo da API aparece no campo 306ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-03: nome vazio é barrado antes da API 143ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-05: falha 404 ao excluir mostra erro e mantém o item 115ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-05: falha 500 ao excluir mostra erro e mantém o item 145ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-05: lista e gráfico usam a cor vinda da API 93ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-06: seleção de entrada mostra só categorias de entrada 134ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-08: "+ Nova categoria" no gasto e opção do dropdown abrem o formulário 236ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-02: aba Entrada oferece só categorias de entrada e envia INCOME 471ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-02: cadastro com e-mail existente mostra o erro 608ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > SAL-01: salva o salário mensal 301ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > SAL-02: salário negativo mostra erro no campo 260ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-07: dropdown "Novo" oferece Gasto, Entrada, Salário e Categoria e abre o formulário 140ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-01: cadastro valida senha curta antes de chamar a API 498ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: sair apaga o token e volta ao login 111ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: token expirado (401) volta ao login 49ms
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  21:21:51
+   Duration  8.83s (environment 36%, tests 36%, import 14%, setup 11%, transform 2%)
+
+
+$ cd backend && .\mvnw.cmd -B spotless:check verify
+[INFO] Scanning for projects...
+[INFO] Loaded 24938 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --------------------------< dev.pedro:gastos >--------------------------
+[INFO] Building gastos 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24938 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- spotless:3.12.0:check (default-cli) @ gastos ---
+[INFO] Spotless.Java is keeping 46 files clean - 0 needs changes to be clean, 0 were already clean, 46 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ gastos ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ gastos ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ gastos ---
+[INFO] skip non existing resourceDirectory C:\Users\pedro\Projetos\Spendy\backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ gastos ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ gastos ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running dev.pedro.gastos.auth.AuthServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.967 s -- in dev.pedro.gastos.auth.AuthServiceTest
+[INFO] dev.pedro.gastos.auth.AuthServiceTest.auth03_loginComSenhaCerta -- Time elapsed: 0.439 s
+[INFO] dev.pedro.gastos.auth.AuthServiceTest.auth02_rejeitaEmailDuplicado -- Time elapsed: 0.036 s
+[INFO] dev.pedro.gastos.auth.AuthServiceTest.auth03_mesmaMensagemParaSenhaEEmailErrados -- Time elapsed: 0.010 s
+[INFO] dev.pedro.gastos.auth.AuthServiceTest.auth02_corridaNoCadastroViraEmailEmUso -- Time elapsed: 0.011 s
+[INFO] dev.pedro.gastos.auth.AuthServiceTest.auth03_emailInexistenteRodaBcrypt -- Time elapsed: 0.006 s
+[INFO] dev.pedro.gastos.auth.AuthServiceTest.auth01_cadastraComEmailNormalizado -- Time elapsed: 0.004 s
+[INFO] Running dev.pedro.gastos.categories.CategoryServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.223 s -- in dev.pedro.gastos.categories.CategoryServiceTest
+[INFO] dev.pedro.gastos.categories.CategoryServiceTest.cat02_rejeitaNomeDuplicado -- Time elapsed: 0.006 s
+[INFO] dev.pedro.gastos.categories.CategoryServiceTest.cat02_corridaViraNomeDuplicado -- Time elapsed: 0.018 s
+[INFO] dev.pedro.gastos.categories.CategoryServiceTest.cat01_criaCategoria -- Time elapsed: 0.006 s
+[INFO] dev.pedro.gastos.categories.CategoryServiceTest.cat04_categoriaInvisivelEhInvalida -- Time elapsed: 0.005 s
+[INFO] Running dev.pedro.gastos.summary.SummaryServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in dev.pedro.gastos.summary.SummaryServiceTest
+[INFO] dev.pedro.gastos.summary.SummaryServiceTest.sum01_calculaTotaisESaldo -- Time elapsed: 0.009 s
+[INFO] dev.pedro.gastos.summary.SummaryServiceTest.sum01_mesVazio -- Time elapsed: 0.010 s
+[INFO] dev.pedro.gastos.summary.SummaryServiceTest.sum02_ordenaCategoriasComPorcentagem -- Time elapsed: 0.007 s
+[INFO] Running dev.pedro.gastos.transactions.TransactionServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in dev.pedro.gastos.transactions.TransactionServiceTest
+[INFO] dev.pedro.gastos.transactions.TransactionServiceTest.cat04_naoUsaCategoriaAlheia -- Time elapsed: 0.012 s
+[INFO] dev.pedro.gastos.transactions.TransactionServiceTest.trx04_mesVazio -- Time elapsed: 0.002 s
+[INFO] dev.pedro.gastos.transactions.TransactionServiceTest.trx04_listaPeloIntervaloDoMes -- Time elapsed: 0.006 s
+[INFO] dev.pedro.gastos.transactions.TransactionServiceTest.auth05_naoExcluiLancamentoAlheio -- Time elapsed: 0.031 s
+[INFO] dev.pedro.gastos.transactions.TransactionServiceTest.trx03_rejeitaCategoriaDeOutroTipo -- Time elapsed: 0.027 s
+[INFO] dev.pedro.gastos.transactions.TransactionServiceTest.trx01_salvaGasto -- Time elapsed: 0.017 s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ gastos ---
+[INFO] Building jar: C:\Users\pedro\Projetos\Spendy\backend\target\gastos-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.2.1:repackage (repackage) @ gastos ---
+[INFO] Replacing main artifact C:\Users\pedro\Projetos\Spendy\backend\target\gastos-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\pedro\Projetos\Spendy\backend\target\gastos-0.0.1-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- failsafe:3.6.1:integration-test (default) @ gastos ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running dev.pedro.gastos.ApiIT
+21:22:24.849 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [dev.pedro.gastos.ApiIT]: ApiIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+21:22:25.150 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration dev.pedro.gastos.GastosApplication for test class dev.pedro.gastos.ApiIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.1)
+
+2026-12-17T21:22:26.164-03:00  INFO 23496 --- [gastos] [           main] dev.pedro.gastos.ApiIT                   : Starting ApiIT using Java 25.0.4.1 with PID 23496 (started by pedro in C:\Users\pedro\Projetos\Spendy\backend)
+2026-12-17T21:22:26.171-03:00  INFO 23496 --- [gastos] [           main] dev.pedro.gastos.ApiIT                   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T21:22:27.870-03:00  INFO 23496 --- [gastos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-17T21:22:27.975-03:00  INFO 23496 --- [gastos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 88 ms. Found 3 JPA repository interfaces.
+2026-12-17T21:22:28.897-03:00  INFO 23496 --- [gastos] [           main] org.testcontainers.images.PullPolicy     : Image pull policy will be performed by: DefaultPullPolicy()
+2026-12-17T21:22:28.903-03:00  INFO 23496 --- [gastos] [           main] o.t.utility.ImageNameSubstitutor         : Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+2026-12-17T21:22:28.965-03:00  INFO 23496 --- [gastos] [           main] org.testcontainers.DockerClientFactory   : Testcontainers version: 2.0.5
+2026-12-17T21:22:29.407-03:00  INFO 23496 --- [gastos] [           main] o.t.d.DockerClientProviderStrategy       : Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+2026-12-17T21:22:30.178-03:00  INFO 23496 --- [gastos] [           main] o.t.d.DockerClientProviderStrategy       : Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+2026-12-17T21:22:30.180-03:00  INFO 23496 --- [gastos] [           main] org.testcontainers.DockerClientFactory   : Docker host IP address is localhost
+2026-12-17T21:22:30.205-03:00  INFO 23496 --- [gastos] [           main] org.testcontainers.DockerClientFactory   : Connected to docker: 
+  Server Version: 29.9.2
+  API Version: 1.56
+  Operating System: Docker Desktop
+  Total Memory: 7902 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+2026-12-17T21:22:30.303-03:00  INFO 23496 --- [gastos] [           main] tc.testcontainers/ryuk:0.14.0            : Creating container for image: testcontainers/ryuk:0.14.0
+2026-12-17T21:22:30.427-03:00  INFO 23496 --- [gastos] [           main] o.t.utility.RegistryAuthLocator          : Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+2026-12-17T21:22:30.675-03:00  INFO 23496 --- [gastos] [           main] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 is starting: b514e8eae6d6e87132d741bfe4c3dfa31608d78e1f9c6d08af8878f086edb930
+2026-12-17T21:22:31.476-03:00  INFO 23496 --- [gastos] [           main] tc.testcontainers/ryuk:0.14.0            : Container testcontainers/ryuk:0.14.0 started in PT1.1726794S
+2026-12-17T21:22:31.489-03:00  INFO 23496 --- [gastos] [           main] o.t.utility.RyukResourceReaper           : Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+2026-12-17T21:22:31.490-03:00  INFO 23496 --- [gastos] [           main] org.testcontainers.DockerClientFactory   : Checking the system...
+2026-12-17T21:22:31.492-03:00  INFO 23496 --- [gastos] [           main] org.testcontainers.DockerClientFactory   : ?? Docker server version should be at least 1.6.0
+2026-12-17T21:22:31.493-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Creating container for image: postgres:17-alpine
+2026-12-17T21:22:31.618-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Container postgres:17-alpine is starting: d50ef23e13183d529d3af0bfc70d838da5e48a37d4e3213168430136f0a0d033
+2026-12-17T21:22:34.379-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Container postgres:17-alpine started in PT2.8863003S
+2026-12-17T21:22:34.381-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Container is started (JDBC URL: jdbc:postgresql://localhost:55324/test?loggerLevel=OFF)
+2026-12-17T21:22:35.456-03:00  INFO 23496 --- [gastos] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55324/test?loggerLevel=OFF (PostgreSQL 17.11)
+2026-12-17T21:22:35.539-03:00  INFO 23496 --- [gastos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-17T21:22:35.546-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.026s)
+2026-12-17T21:22:35.567-03:00  INFO 23496 --- [gastos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-17T21:22:35.645-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-17T21:22:35.672-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - schema"
+2026-12-17T21:22:35.737-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - categorias"
+2026-12-17T21:22:35.786-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.062s)
+2026-12-17T21:22:36.012-03:00  INFO 23496 --- [gastos] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-17T21:22:36.119-03:00  INFO 23496 --- [gastos] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.18.Final
+2026-12-17T21:22:36.841-03:00  INFO 23496 --- [gastos] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-17T21:22:36.894-03:00  INFO 23496 --- [gastos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-17T21:22:36.935-03:00  INFO 23496 --- [gastos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-17T21:22:37.123-03:00  INFO 23496 --- [gastos] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:55324/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-17T21:22:38.563-03:00  INFO 23496 --- [gastos] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-17T21:22:38.641-03:00  INFO 23496 --- [gastos] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-17T21:22:38.790-03:00  INFO 23496 --- [gastos] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-17T21:22:41.658-03:00  INFO 23496 --- [gastos] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T21:22:41.659-03:00  INFO 23496 --- [gastos] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T21:22:41.677-03:00  INFO 23496 --- [gastos] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T21:22:41.689-03:00  INFO 23496 --- [gastos] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 30 ms
+2026-12-17T21:22:41.871-03:00  INFO 23496 --- [gastos] [           main] dev.pedro.gastos.ApiIT                   : Started ApiIT in 16.362 seconds (process running for 19.244)
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.79 s -- in dev.pedro.gastos.ApiIT
+[INFO] dev.pedro.gastos.ApiIT.cat02_nomeRepetido -- Time elapsed: 1.049 s
+[INFO] dev.pedro.gastos.ApiIT.trx01_gastoNaLista -- Time elapsed: 0.187 s
+[INFO] dev.pedro.gastos.ApiIT.trx03_validacoes -- Time elapsed: 0.124 s
+[INFO] dev.pedro.gastos.ApiIT.auth01_senhaCurta -- Time elapsed: 0.010 s
+[INFO] dev.pedro.gastos.ApiIT.sum01_resumo -- Time elapsed: 0.207 s
+[INFO] dev.pedro.gastos.ApiIT.trx02_entradaExtra -- Time elapsed: 0.098 s
+[INFO] dev.pedro.gastos.ApiIT.auth01_cadastroDevolveToken -- Time elapsed: 0.087 s
+[INFO] dev.pedro.gastos.ApiIT.cat05_corNoResumo -- Time elapsed: 0.116 s
+[INFO] dev.pedro.gastos.ApiIT.auth02_emailDuplicado -- Time elapsed: 0.081 s
+[INFO] dev.pedro.gastos.ApiIT.trx04_ordemEFiltroDoMes -- Time elapsed: 0.118 s
+[INFO] dev.pedro.gastos.ApiIT.ops01_pingSemToken -- Time elapsed: 0.004 s
+[INFO] dev.pedro.gastos.ApiIT.trx05_exclui -- Time elapsed: 0.112 s
+[INFO] dev.pedro.gastos.ApiIT.cat04_isolamento -- Time elapsed: 0.194 s
+[INFO] dev.pedro.gastos.ApiIT.sal02_salarioNegativo -- Time elapsed: 0.083 s
+[INFO] dev.pedro.gastos.ApiIT.sal01_salvaSalario -- Time elapsed: 0.096 s
+[INFO] dev.pedro.gastos.ApiIT.cat03_validacoes -- Time elapsed: 0.086 s
+[INFO] dev.pedro.gastos.ApiIT.auth05_isolamentoEntreUsuarios -- Time elapsed: 0.177 s
+[INFO] dev.pedro.gastos.ApiIT.auth03_loginSenhaErrada -- Time elapsed: 0.227 s
+[INFO] dev.pedro.gastos.ApiIT.cat06_ordemDaLista -- Time elapsed: 0.091 s
+[INFO] dev.pedro.gastos.ApiIT.cat01_criaEUsaCategoria -- Time elapsed: 0.106 s
+[INFO] dev.pedro.gastos.ApiIT.auth04_semToken -- Time elapsed: 0.010 s
+[INFO] Running dev.pedro.gastos.MigrationIT
+2026-12-17T21:22:45.280-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Creating container for image: postgres:17-alpine
+2026-12-17T21:22:45.457-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Container postgres:17-alpine is starting: 93450fe4a77ef4a969f1b9be28870657f6fac2271cc16f26e9fb9613c731b35b
+2026-12-17T21:22:47.266-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Container postgres:17-alpine started in PT1.9861211S
+2026-12-17T21:22:47.267-03:00  INFO 23496 --- [gastos] [           main] tc.postgres:17-alpine                    : Container is started (JDBC URL: jdbc:postgresql://localhost:55339/test?loggerLevel=OFF)
+2026-12-17T21:22:47.308-03:00  INFO 23496 --- [gastos] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55339/test?loggerLevel=OFF (PostgreSQL 17.11)
+2026-12-17T21:22:47.332-03:00  INFO 23496 --- [gastos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-17T21:22:47.333-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.007s)
+2026-12-17T21:22:47.346-03:00  INFO 23496 --- [gastos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-17T21:22:47.382-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-17T21:22:47.388-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - schema"
+2026-12-17T21:22:47.414-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.020s)
+2026-12-17T21:22:47.463-03:00  INFO 23496 --- [gastos] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55339/test?loggerLevel=OFF (PostgreSQL 17.11)
+2026-12-17T21:22:47.489-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.010s)
+2026-12-17T21:22:47.512-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-12-17T21:22:47.521-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - categorias"
+2026-12-17T21:22:47.558-03:00  INFO 23496 --- [gastos] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v2 (execution time 00:00.028s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.718 s -- in dev.pedro.gastos.MigrationIT
+[INFO] dev.pedro.gastos.MigrationIT.cat07_migracaoPreservaCategoria -- Time elapsed: 0.375 s
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.6.1:verify (default) @ gastos ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  45.191 s
+[INFO] Finished at: 2026-12-17T21:22:48-03:00
+[INFO] ------------------------------------------------------------------------
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\pedro\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\pedro\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+$ cd frontend && npx vite build
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 258 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:   0.31 kB
+dist/assets/index-D-zhSd6o.css   19.29 kB │ gzip:   4.41 kB
+dist/assets/index-BcPN7xe0.js   440.63 kB │ gzip: 136.08 kB
+
+[32m✓ built in 417ms[39m
+
+[verify] build: OK (4 comandos)

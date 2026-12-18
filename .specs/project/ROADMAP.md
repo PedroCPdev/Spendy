@@ -25,6 +25,10 @@
 
 ### Features
 
+**categorias** - COMPLETE
+
+- Categoria personalizada com cor
+
 **edicao-lancamentos** - PLANNED
 **graficos-historicos** - PLANNED
 
