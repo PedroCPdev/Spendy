@@ -55,6 +55,13 @@
 **Trade-off:** a categoria original de cada lançamento se perde. A caixa de confirmação avisa antes.
 **Impacto:** depende dos ids fixos da migração V2. O tipo de categoria e de lançamento não muda na edição.
 
+### AD-008: API publicada pelo deploy hook do Render (2026-12-18)
+
+**Decisão:** job `deploy-api` no GitHub Actions faz POST no deploy hook do Render depois do `verify`, em push na main. `autoDeployTrigger: "off"` no `render.yaml`.
+**Razão:** com `rootDir: backend`, o auto-deploy do Render pulou o push de `d831d57` + `4f30914`, provavelmente porque o último commit só mexia no front.
+**Trade-off:** todo push verde na main republica a API, mesmo sem mudança no backend (cold start de alguns minutos no plano free). O hook publica o último commit da main, que pode ser mais novo que o testado se dois pushes chegarem juntos.
+**Impacto:** segredo `RENDER_DEPLOY_HOOK_URL` obrigatório no GitHub; sem ele o job pula o deploy.
+
 ---
 
 ## Bloqueios Ativos

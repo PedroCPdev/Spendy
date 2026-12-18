@@ -90,3 +90,29 @@ jobs:
           # Confere que o bundle aponta para a API publicada antes de publicar.
           grep -rqF "$VITE_API_URL" .vercel/output/static/assets || { echo "::error::Bundle sem $VITE_API_URL"; exit 1; }
           vercel deploy --prebuilt --prod
+
+  # CD da API: dispara o deploy no Render pelo deploy hook, só depois do verify e em push na main.
+  # O Render não publica sozinho (autoDeployTrigger: off no render.yaml). O auto-deploy dele
+  # (rootDir: backend) pulou um push cujo último commit não mexia em backend/.
+  deploy-api:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: deploy-api
+      cancel-in-progress: false
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      # Sem o segredo o job termina sem publicar, para o CI não ficar vermelho antes da configuração.
+      - name: Publicar no Render
+        run: |
+          # Segredo colado com Enter no final vem com quebra de linha.
+          hook="$(printf '%s' "$RENDER_DEPLOY_HOOK_URL" | tr -d '[:space:]')"
+          if [ -z "$hook" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_URL ausente. Deploy da API pulado."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 -X POST "$hook" -o /dev/null
+          echo "Deploy da API pedido ao Render para o commit $GITHUB_SHA."

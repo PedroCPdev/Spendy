@@ -6,8 +6,9 @@ services:
     plan: free
     # Mais perto do Neon em AWS us-east-1. Não muda depois de criado.
     region: virginia
-    # Só publica o commit da main depois que os checks do GitHub Actions (verify) passarem.
-    autoDeployTrigger: checksPass
+    # Quem publica é o job deploy-api do GitHub Actions, pelo deploy hook, depois do verify.
+    # O auto-deploy do Render (rootDir: backend) pulou um push cujo último commit não mexia em backend/.
+    autoDeployTrigger: "off"
     branch: main
     rootDir: backend
     dockerfilePath: ./Dockerfile

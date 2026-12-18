@@ -14,13 +14,14 @@ O Spendy roda em três serviços gratuitos. O GitHub Actions testa cada push na 
 push na main
    └─ GitHub Actions: job verify (tipos, lint, testes unitários e de integração, build)
         ├─ passou → job deploy-web publica o front na Vercel
-        └─ passou → Render vê os checks verdes e publica a API (autoDeployTrigger: checksPass)
+        └─ passou → job deploy-api chama o deploy hook do Render, que publica a API
    Se o verify falhar, nada é publicado.
 ```
 
 - A Vercel não publica sozinha: `frontend/vercel.json` tem `git.deploymentEnabled: false`. Quem publica é o job `deploy-web` do `.github/workflows/verify.yml`.
-- O Render espera todos os checks do commit passarem antes de publicar a API. As migrações do banco (Flyway) rodam quando a API sobe.
-- Enquanto os segredos da Vercel não existirem no GitHub, o `deploy-web` termina sem publicar e o CI continua verde.
+- O Render não publica sozinho: `render.yaml` tem `autoDeployTrigger: "off"`. Quem publica é o job `deploy-api`, que faz um POST no deploy hook do serviço. As migrações do banco (Flyway) rodam quando a API sobe.
+- O auto-deploy do Render foi desligado porque, com `rootDir: backend`, ele pulou um push cujo último commit só mexia no front.
+- Enquanto os segredos da Vercel ou o `RENDER_DEPLOY_HOOK_URL` não existirem no GitHub, o job correspondente termina sem publicar e o CI continua verde.
 
 ## Ordem dos passos
 
@@ -56,7 +57,8 @@ Não precisa criar tabelas. A API cria tudo na primeira vez que sobe.
 4. Clique em **Apply**. O primeiro build leva de 5 a 10 minutos.
 5. Copie o endereço do serviço no topo da página (ex.: `https://spendy-api.onrender.com`).
 6. Abra `https://SEU-ENDERECO/api/ping` no navegador. A resposta certa é `{"status":"ok"}`.
-7. Em **Settings** → **Build & Deploy**, confira que **Auto-Deploy** está em **After CI Checks Pass**.
+7. Em **Settings** → **Build & Deploy**, confira que **Auto-Deploy** está em **Off**.
+8. Na mesma tela, copie o **Deploy Hook**. É uma URL secreta: quem tiver ela publica a API. Ela vai para o GitHub no passo 4.
 
 ### 3. Vercel (front)
 
@@ -67,19 +69,20 @@ Não precisa criar tabelas. A API cria tudo na primeira vez que sobe.
 5. Clique em **Deploy**. Ao terminar, anote o endereço do site (ex.: `https://spendy.vercel.app`).
 6. Se o endereço for diferente de `https://spendy.vercel.app`, volte ao Render em **Environment**, corrija `FRONTEND_URL` e salve. A API reinicia sozinha.
 
-### 4. Ligar o CI/CD da Vercel no GitHub
+### 4. Ligar o CI/CD no GitHub
 
 1. Na Vercel, abra **Account Settings** → **Tokens** → **Create Token**. Nome: `github-actions-spendy`. Copie o token: ele só aparece uma vez.
 2. No projeto da Vercel, abra **Settings** → **General** e copie o **Project ID**.
 3. Em **Account Settings** → **General** (ou nas Settings do time, se o projeto estiver num time), copie o **Vercel ID** / **Team ID**. Esse é o `VERCEL_ORG_ID`.
 4. No GitHub, abra o repositório → **Settings** → **Secrets and variables** → **Actions**.
-5. Na aba **Secrets**, clique em **New repository secret** três vezes:
+5. Na aba **Secrets**, clique em **New repository secret** quatro vezes:
 
    | Secret | Valor |
    | --- | --- |
    | `VERCEL_TOKEN` | token do item 1 |
    | `VERCEL_PROJECT_ID` | Project ID do item 2 |
    | `VERCEL_ORG_ID` | ID do item 3 |
+   | `RENDER_DEPLOY_HOOK_URL` | Deploy Hook do Render (passo 2, item 8) |
 
 6. Na aba **Variables**, crie duas variáveis para o keepalive:
 
@@ -91,7 +94,7 @@ Não precisa criar tabelas. A API cria tudo na primeira vez que sobe.
 ### 5. Conferir
 
 1. No GitHub, abra **Actions** → **verify** → a última execução → **Re-run all jobs**.
-2. O job `verify` termina em cerca de 2 minutos. Depois o `deploy-web` publica o front.
+2. O job `verify` termina em cerca de 2 minutos. Depois o `deploy-web` publica o front e o `deploy-api` pede o deploy da API ao Render (de 5 a 10 minutos até ela subir).
 3. Abra o site, crie a conta com o e-mail de `ALLOWED_EMAILS` e lance um gasto.
 
 ## Keepalive
@@ -106,6 +109,6 @@ O `/api/ping` não consulta o banco. O Neon continua suspendendo quando ninguém
 | --- | --- | --- |
 | Site abre, mas login dá "erro de conexão" | `VITE_API_URL` errado, ou API dormindo | Confira a variável na Vercel. Abra `/api/ping` e espere até 1 minuto |
 | Console mostra erro de CORS | `FRONTEND_URL` no Render diferente do endereço do site | Corrija `FRONTEND_URL` no Render (aceita vários, separados por vírgula) |
-| Render não publica depois do push | Algum check do commit falhou | Veja a aba Actions do GitHub |
+| Render não publica depois do push | `verify` falhou ou `RENDER_DEPLOY_HOOK_URL` ausente | Veja o job `deploy-api` na aba Actions do GitHub |
 | `deploy-web` mostra "Deploy do front pulado" | Faltam segredos da Vercel no GitHub | Refaça o passo 4 |
 | Cadastro diz "Cadastro não liberado" | E-mail fora de `ALLOWED_EMAILS` | Corrija a variável no Render |
