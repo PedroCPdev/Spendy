@@ -55,5 +55,6 @@ O `verify` é a única definição de "passou". `full` e `build` precisam do Doc
 ## Regras do projeto
 
 - Requisitos, design e tarefas vivem em `.specs/`; siga a skill `pedro-harness:spec-driven`.
+- **README:** toda entrega que muda o que o usuário vê ou como roda o projeto atualiza o `README.md` no mesmo commit: tabela de Funcionalidades, comandos afetados e uma linha nova no topo do Histórico. O README não trata de publicação; isso fica em `docs/deploy.md`.
 - Nunca leia nem escreva `.env`; os nomes das variáveis estão em `backend/.env.example` e `frontend/.env.example`.
 - Só planos gratuitos: Vercel, Render, Neon, GitHub Actions.
