@@ -79,6 +79,13 @@ Nenhum.
 
 ## Lições Aprendidas
 
+### L-002: Endereço da API do Render vem com sufixo
+
+**Contexto:** a quick 006 fixou a CSP em `https://spendy-api.onrender.com`, o exemplo do `docs/deploy.md`.
+**Problema:** o Render publicou a API em `https://spendy-api-u38i.onrender.com`; a CSP bloqueou toda chamada e o login mostrou "Sem conexão".
+**Solução:** CSP com o endereço real e checagem no job `deploy-web` contra a variável `API_URL` do GitHub.
+**Previne:** publicar CSP que não libera a API (confira `gh variable list` antes de fixar URLs).
+
 ### L-001: `mvnw.cmd` não é achado pelo cmd.exe do verify
 
 **Contexto:** `verify.mjs` roda comandos com `shell: true` no Windows.

@@ -17,7 +17,7 @@ test('SEC-03: CSP só carrega scripts do próprio site e bloqueia iframes', () =
 
 test('SEC-03: CSP libera só a API do Spendy no Render em connect-src', () => {
   const csp = header('Content-Security-Policy');
-  assert.match(csp, /connect-src 'self' https:\/\/spendy-api\.onrender\.com;/);
+  assert.match(csp, /connect-src 'self' https:\/\/spendy-api-u38i\.onrender\.com;/);
   assert.doesNotMatch(csp, /\*\.onrender/);
 });
 

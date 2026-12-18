@@ -89,6 +89,8 @@ jobs:
           vercel build --prod
           # Confere que o bundle aponta para a API publicada antes de publicar.
           grep -rqF "$VITE_API_URL" .vercel/output/static/assets || { echo "::error::Bundle sem $VITE_API_URL"; exit 1; }
+          # A CSP do vercel.json precisa liberar a mesma API, senão o navegador bloqueia toda chamada.
+          grep -qF "connect-src 'self' $VITE_API_URL" frontend/vercel.json || { echo "::error::CSP do frontend/vercel.json não libera $VITE_API_URL"; exit 1; }
           vercel deploy --prebuilt --prod
 
   # CD da API: dispara o deploy no Render pelo deploy hook, só depois do verify e em push na main.
