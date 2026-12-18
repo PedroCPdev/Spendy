@@ -1,0 +1,85 @@
+
+$ node --test scripts/keepalive.test.mjs scripts/vercel-headers.test.mjs
+✔ OPS-02: keepalive agendado a cada 10 minutos (1.002ms)
+✔ OPS-02: keepalive chama /api/ping da API (0.1978ms)
+✔ OPS-02: keepalive chama a URL do front na Vercel (0.1553ms)
+✔ SEC-03: CSP só carrega scripts do próprio site e bloqueia iframes (1.1444ms)
+✔ SEC-03: CSP libera a API do Render em connect-src (0.1984ms)
+✔ SEC-03: anti-iframe, nosniff e referrer definidos (0.1717ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.3573
+
+$ cd frontend && npx tsc -b && npx prettier --check src && npx oxlint && npx vitest run --reporter=verbose
+Checking formatting...
+All matched files use Prettier code style!
+src/features/finance/TransactionForm.tsx:70:7: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+
+ RUN  v5.1.2 C:/Users/pedro/Projetos/Spendy/frontend
+
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: sem token mostra a tela de login 217ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-01: mostra salário, entradas, total gasto e saldo 395ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-02: categorias do maior para o menor, com porcentagem 153ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-03: saldo negativo fica em vermelho com "Saldo negativo" 67ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-03: saldo positivo não fica em vermelho 44ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > SUM-04: erro da API mostra "Tentar de novo" e recupera 175ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-01: adiciona gasto e o painel atualiza sem recarregar 901ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-04: lista lançamentos do mês com categoria e sinal 69ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-01: cria categoria com cor e ela aparece na seleção do gasto 935ms
+ ✓ src/features/finance/editing.test.tsx > editar e excluir categoria > CAT-09: edita nome e cor numa caixa e a lista atualiza 966ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-04: trocar de mês busca o mês anterior 127ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-06: mês vazio mostra "Nenhum lançamento neste mês" 72ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: login certo guarda o token e abre o painel 756ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-03: valor zero e categoria vazia são barrados antes da API 232ms
+ ✓ src/features/finance/editing.test.tsx > editar e excluir categoria > CAT-10: nome repetido mostra o erro da API dentro da caixa 191ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-02: nome repetido mostra o erro da API no campo 262ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-05: excluir remove o item e recarrega o resumo 125ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-03: nome vazio é barrado antes da API 121ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-05: lista e gráfico usam a cor vinda da API 64ms
+ ✓ src/features/finance/editing.test.tsx > editar e excluir categoria > CAT-11: confirma a exclusão avisando que os lançamentos vão para Outros 180ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-05: falha 404 ao excluir mostra erro e mantém o item 114ms
+ ✓ src/features/finance/Dashboard.test.tsx > painel do mês > TRX-05: falha 500 ao excluir mostra erro e mantém o item 119ms
+ ✓ src/features/finance/categories.test.tsx > categorias personalizadas > CAT-06: seleção de entrada mostra só categorias de entrada 93ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-03: login errado mostra a mensagem da API e não guarda token 344ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-03: erro de campo vindo da API aparece no campo 320ms
+ ✓ src/features/finance/editing.test.tsx > editar e excluir categoria > CAT-11: falha ao excluir mantém a caixa aberta com o erro 218ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-02: aba Entrada oferece só categorias de entrada e envia INCOME 414ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-02: cadastro com e-mail existente mostra o erro 603ms
+ ✓ src/features/finance/editing.test.tsx > editar lançamento > TRX-08: edita valor e categoria numa caixa e o painel recarrega 450ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > SAL-01: salva o salário mensal 318ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > SAL-02: salário negativo mostra erro no campo 225ms
+ ✓ src/features/finance/editing.test.tsx > editar lançamento > TRX-09: valor zero é barrado e erro da API aparece dentro da caixa 424ms
+ ✓ src/features/finance/forms.test.tsx > formulários do menu lateral > TRX-07: dropdown "Novo" oferece Gasto, Entrada, Salário e Categoria e abre o formulário 146ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-01: cadastro valida senha curta antes de chamar a API 566ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: sair apaga o token e volta ao login 94ms
+ ✓ src/features/auth/AuthPage.test.tsx > login e cadastro > AUTH-06: token expirado (401) volta ao login 46ms
+ ✓ src/features/finance/editing.test.tsx > criar categoria sem trocar de aba > CAT-13: "+ Nova categoria" abre caixa, mantém o gasto digitado e seleciona a nova 561ms
+ ✓ src/features/finance/editing.test.tsx > criar categoria sem trocar de aba > CAT-14: "Categoria" no dropdown abre a caixa sem trocar a aba 537ms
+ ✓ src/features/finance/editing.test.tsx > caixas > UI-01: Esc, Cancelar e clique fora fecham sem salvar 418ms
+ ✓ src/features/finance/editing.test.tsx > caixas > UI-01: Esc na caixa de categoria aberta dentro da edição fecha só ela 203ms
+ ✓ src/features/finance/mobile.test.tsx > celular > MOB-01: "+ Novo" abre o painel como folha; o fundo escuro fecha 386ms
+ ✓ src/features/finance/mobile.test.tsx > celular > MOB-01: Esc fecha a folha 230ms
+ ✓ src/features/finance/mobile.test.tsx > celular > MOB-01: no desktop o painel continua como coluna lateral 46ms
+ ✓ src/features/finance/mobile.test.tsx > celular > MOB-02: campos usam 16px no celular e 14px a partir de sm 172ms
+ ✓ src/features/finance/mobile.test.tsx > celular > MOB-03: menu "+ Novo" abre para a direita no celular e para a esquerda no desktop 107ms
+
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Start at  12:23:18
+   Duration  9.37s (tests 39%, environment 35%, import 15%, setup 11%, transform 1%)
+
+
+$ cd backend && .\mvnw.cmd -q -B spotless:check test
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\pedro\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+[verify] quick: OK (3 comandos)

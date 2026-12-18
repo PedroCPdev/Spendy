@@ -25,12 +25,14 @@ export function SummaryCards({ summary }: { summary: MonthlySummary }) {
       {cards.map((c) => (
         <div
           key={c.label}
-          className={`rounded-xl border bg-white p-4 ${
+          className={`min-w-0 rounded-xl border bg-white p-3 sm:p-4 ${
             c.label === 'Saldo' && negative ? 'border-rose-200 bg-rose-50' : 'border-slate-200'
           }`}
         >
           <dt className="text-xs font-medium text-slate-500">{c.label}</dt>
-          <dd className={`mt-1 text-xl font-semibold tabular-nums ${c.tone}`}>
+          <dd
+            className={`mt-1 text-lg font-semibold break-words tabular-nums sm:break-normal sm:text-xl ${c.tone}`}
+          >
             {formatMoney(c.value)}
           </dd>
           {c.hint && <dd className="mt-0.5 text-xs text-slate-500">{c.hint}</dd>}

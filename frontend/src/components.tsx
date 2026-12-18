@@ -42,7 +42,7 @@ export function Modal({
           event.stopPropagation()
           onClose()
         }}
-        className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl outline-none sm:max-w-md sm:rounded-2xl"
+        className="max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:pb-5 outline-none sm:max-w-md sm:rounded-2xl"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 id={titleId} className="text-base font-semibold text-slate-900">
@@ -52,7 +52,7 @@ export function Modal({
             type="button"
             aria-label="Fechar"
             onClick={onClose}
-            className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="-mr-2 rounded-md px-3 py-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 sm:mr-0 sm:px-2 sm:py-1"
           >
             ✕
           </button>
@@ -75,8 +75,9 @@ export function SecondaryButton({
   )
 }
 
+/** text-base no celular: o iOS amplia a página ao focar um campo com fonte menor que 16px. */
 export const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 aria-[invalid=true]:border-rose-400'
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none sm:text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 aria-[invalid=true]:border-rose-400'
 
 export function Field({
   label,

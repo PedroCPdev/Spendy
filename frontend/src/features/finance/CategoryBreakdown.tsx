@@ -16,12 +16,17 @@ export function CategoryBreakdown({ items }: { items: MonthlySummary['byCategory
         <ul className="mt-4 space-y-3">
           {items.map((item) => (
             <li key={item.categoryId}>
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="flex items-center gap-2 font-medium text-slate-700">
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                  {item.name}
+              <div className="flex items-baseline justify-between gap-3 text-sm sm:gap-0">
+                <span className="flex min-w-0 items-center gap-2 sm:min-w-auto font-medium text-slate-700">
+                  <span
+                    className="size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="truncate sm:overflow-visible sm:whitespace-normal">
+                    {item.name}
+                  </span>
                 </span>
-                <span className="tabular-nums text-slate-600">
+                <span className="whitespace-nowrap tabular-nums text-slate-600 sm:whitespace-normal">
                   {formatMoney(item.total)}{' '}
                   <span className="text-xs text-slate-400">
                     ({item.percent.toLocaleString('pt-BR')}%)

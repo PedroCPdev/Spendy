@@ -36,15 +36,28 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen lg:flex">
+      {/* Abaixo de lg o painel vira uma folha que sobe do rodapé; no desktop é a coluna lateral. */}
+      {panelOpen && (
+        <div
+          aria-hidden="true"
+          data-testid="sheet-backdrop"
+          onClick={() => setPanelOpen(false)}
+          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+        />
+      )}
       <aside
-        className={`${panelOpen ? 'block' : 'hidden'} border-b border-slate-200 bg-white p-5 lg:block lg:min-h-screen lg:w-80 lg:shrink-0 lg:border-r lg:border-b-0`}
+        aria-label="Painel de lançamentos"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && panelOpen) setPanelOpen(false)
+        }}
+        className={`${panelOpen ? 'fixed' : 'hidden'} inset-x-0 bottom-0 z-30 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl lg:static lg:z-auto lg:block lg:max-h-none lg:min-h-screen lg:w-80 lg:shrink-0 lg:overflow-visible lg:rounded-none lg:border-r lg:border-slate-200 lg:pb-5 lg:shadow-none`}
       >
         <div className="mb-6 flex items-center justify-between">
           <span className="text-lg font-semibold text-slate-900">Gastos</span>
           <button
             type="button"
             onClick={() => setPanelOpen(false)}
-            className="text-sm text-slate-500 lg:hidden"
+            className="-mr-2 rounded-md px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 lg:hidden"
           >
             Fechar
           </button>
@@ -52,7 +65,7 @@ export function Dashboard() {
         <SidePanel tab={tab} onTab={setTab} />
       </aside>
 
-      <main className="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+      <main className="min-w-0 flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-slate-500">Olá{me.data ? `, ${me.data.name}` : ''}</p>
@@ -129,7 +142,7 @@ export function Dashboard() {
         ) : (
           <>
             <SummaryCards summary={summary.data} />
-            <div className="grid gap-6 xl:grid-cols-[2fr_3fr]">
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_3fr]">
               <CategoryBreakdown items={summary.data.byCategory} />
               <TransactionList items={transactions.data} />
             </div>

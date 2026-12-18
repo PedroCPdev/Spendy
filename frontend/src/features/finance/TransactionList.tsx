@@ -30,13 +30,16 @@ export function TransactionList({ items }: { items: Transaction[] }) {
           {items.map((t) => {
             const income = t.type === 'INCOME'
             return (
-              <li key={t.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-11 text-xs tabular-nums text-slate-400">
+              <li key={t.id} className="flex items-center gap-2 py-2.5 sm:gap-3">
+                <span className="hidden w-11 text-xs tabular-nums text-slate-400 sm:inline">
                   {shortDate(t.date)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800">{t.description}</p>
                   <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
+                    <span className="tabular-nums text-slate-400 sm:hidden">
+                      {shortDate(t.date)} ·
+                    </span>
                     <span
                       className="size-2 rounded-full"
                       style={{ backgroundColor: t.categoryColor }}
@@ -45,7 +48,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                   </span>
                 </div>
                 <span
-                  className={`text-sm font-semibold tabular-nums ${income ? 'text-emerald-600' : 'text-rose-600'}`}
+                  className={`text-sm font-semibold whitespace-nowrap tabular-nums sm:whitespace-normal ${income ? 'text-emerald-600' : 'text-rose-600'}`}
                 >
                   {income ? '+' : '−'} {formatMoney(t.amount)}
                 </span>
@@ -53,7 +56,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                   type="button"
                   aria-label={`Editar ${t.description}`}
                   onClick={() => setEditing(t)}
-                  className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
+                  className="-mx-1 rounded-md p-2 text-slate-400 sm:mx-0 sm:px-2 sm:py-1 hover:bg-slate-100 hover:text-indigo-600"
                 >
                   ✎
                 </button>
@@ -62,7 +65,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                   aria-label={`Excluir ${t.description}`}
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(t.id)}
-                  className="rounded-md px-2 py-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="-mx-1 rounded-md p-2 text-slate-400 sm:mx-0 sm:px-2 sm:py-1 hover:bg-rose-50 hover:text-rose-600"
                 >
                   ✕
                 </button>

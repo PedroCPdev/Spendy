@@ -37,7 +37,7 @@ export function CategoryManager() {
                   type="button"
                   aria-label={`Editar ${c.name}`}
                   onClick={() => setEditing(c)}
-                  className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
+                  className="rounded-md p-2 text-slate-400 sm:px-2 sm:py-1 hover:bg-slate-100 hover:text-indigo-600"
                 >
                   ✎
                 </button>
@@ -45,7 +45,7 @@ export function CategoryManager() {
                   type="button"
                   aria-label={`Excluir ${c.name}`}
                   onClick={() => setDeleting(c)}
-                  className="rounded-md px-2 py-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-md p-2 text-slate-400 sm:px-2 sm:py-1 hover:bg-rose-50 hover:text-rose-600"
                 >
                   ✕
                 </button>
