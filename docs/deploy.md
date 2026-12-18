@@ -63,7 +63,7 @@ Não precisa criar tabelas. A API cria tudo na primeira vez que sobe.
 1. Entre em https://vercel.com e crie uma conta com o GitHub.
 2. Clique em **Add New** → **Project** e importe `PedroCPdev/Spendy`.
 3. Em **Root Directory**, clique em **Edit** e escolha `frontend`. O framework Vite é detectado sozinho.
-4. Em **Environment Variables**, crie `VITE_API_URL` com o endereço da API do passo 2, sem barra no final.
+4. Em **Environment Variables**, crie `VITE_API_URL` com o endereço da API do passo 2, sem barra no final. Nas publicações pelo CI, o valor vem da variável `API_URL` do GitHub (passo 4), porque a Vercel não entrega variáveis "sensitive" para a CLI.
 5. Clique em **Deploy**. Ao terminar, anote o endereço do site (ex.: `https://spendy.vercel.app`).
 6. Se o endereço for diferente de `https://spendy.vercel.app`, volte ao Render em **Environment**, corrija `FRONTEND_URL` e salve. A API reinicia sozinha.
 

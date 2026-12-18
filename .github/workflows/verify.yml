@@ -52,6 +52,9 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # Endereço da API compilado no bundle. Vem da variável API_URL do GitHub: a Vercel não
+      # entrega para a CLI variáveis marcadas como sensitive, e o build sairia apontando para localhost.
+      VITE_API_URL: ${{ vars.API_URL }}
     steps:
       - uses: actions/checkout@v5
 
@@ -64,6 +67,10 @@ jobs:
         id: secrets
         run: |
           if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            if [ -z "$VITE_API_URL" ]; then
+              echo "::error::Variável API_URL ausente no GitHub. Sem ela o front aponta para localhost."
+              exit 1
+            fi
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::VERCEL_TOKEN, VERCEL_ORG_ID ou VERCEL_PROJECT_ID ausente. Deploy do front pulado."
@@ -80,4 +87,6 @@ jobs:
           npm install --global vercel@latest
           vercel pull --yes --environment=production
           vercel build --prod
+          # Confere que o bundle aponta para a API publicada antes de publicar.
+          grep -rqF "$VITE_API_URL" .vercel/output/static/assets || { echo "::error::Bundle sem $VITE_API_URL"; exit 1; }
           vercel deploy --prebuilt --prod
