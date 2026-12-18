@@ -61,6 +61,13 @@ public class Transaction {
         this.createdAt = Instant.now();
     }
 
+    public void update(Category category, String description, BigDecimal amount, LocalDate occurredOn) {
+        this.category = category;
+        this.description = description;
+        this.amount = amount;
+        this.occurredOn = occurredOn;
+    }
+
     public UUID getId() {
         return id;
     }

@@ -27,4 +27,19 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
             """)
     boolean existsVisibleByName(
             @Param("userId") UUID userId, @Param("type") TransactionType type, @Param("name") String name);
+
+    /** Mesma regra de nome único, ignorando a própria categoria (usada ao renomear). */
+    @Query("""
+            select count(c) > 0 from Category c
+            where (c.userId is null or c.userId = :userId) and c.type = :type and lower(c.name) = lower(:name)
+              and c.id <> :exceptId
+            """)
+    boolean existsVisibleByNameExcept(
+            @Param("userId") UUID userId,
+            @Param("type") TransactionType type,
+            @Param("name") String name,
+            @Param("exceptId") UUID exceptId);
+
+    /** Só categorias do próprio usuário: as padrão têm userId nulo e nunca casam. */
+    Optional<Category> findByIdAndUserId(UUID id, UUID userId);
 }

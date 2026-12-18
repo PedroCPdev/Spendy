@@ -62,6 +62,11 @@ public class Category {
         return color;
     }
 
+    public void rename(String name, String color) {
+        this.name = name;
+        this.color = color;
+    }
+
     public boolean isCustom() {
         return userId != null;
     }

@@ -30,8 +30,8 @@ class TransactionServiceTest {
     private final Category comida = new Category(null, TransactionType.EXPENSE, "Comida", "#f97316");
     private final Category freelance = new Category(null, TransactionType.INCOME, "Freelance", "#10b981");
 
-    private CreateTransactionRequest expense(Category category) {
-        return new CreateTransactionRequest(
+    private TransactionRequest expense(Category category) {
+        return new TransactionRequest(
                 TransactionType.EXPENSE,
                 category.getId(),
                 " Mercado ",
@@ -104,5 +104,53 @@ class TransactionServiceTest {
 
         assertThatThrownBy(() -> service.delete(userId, id)).isInstanceOf(NotFoundException.class);
         verify(repository, never()).delete(any());
+    }
+
+    private Transaction existing() {
+        var tx = new Transaction(
+                userId, TransactionType.EXPENSE, comida, "Mercado", BigDecimal.TEN, LocalDate.of(2026, 12, 1));
+        when(repository.findByIdAndUserId(tx.getId(), userId)).thenReturn(Optional.of(tx));
+        return tx;
+    }
+
+    @Test
+    @DisplayName("TRX-08: edita descrição, valor, data e categoria do lançamento")
+    void trx08_editaLancamento() {
+        var tx = existing();
+        var transporte = new Category(null, TransactionType.EXPENSE, "Transporte", "#0ea5e9");
+        when(categories.visible(userId, transporte.getId())).thenReturn(transporte);
+        when(repository.save(tx)).thenReturn(tx);
+
+        var updated = service.update(userId, tx.getId(), expense(transporte));
+
+        assertThat(updated.getDescription()).isEqualTo("Mercado");
+        assertThat(updated.getAmount()).isEqualByComparingTo("120.50");
+        assertThat(updated.getOccurredOn()).isEqualTo(LocalDate.of(2026, 12, 10));
+        assertThat(updated.getCategory()).isSameAs(transporte);
+        assertThat(updated.getType()).isEqualTo(TransactionType.EXPENSE);
+    }
+
+    @Test
+    @DisplayName("TRX-09: edição com categoria de outro tipo é rejeitada e nada muda")
+    void trx09_rejeitaCategoriaDeOutroTipo() {
+        var tx = existing();
+        when(categories.visible(userId, freelance.getId())).thenReturn(freelance);
+
+        assertThatThrownBy(() -> service.update(userId, tx.getId(), expense(freelance)))
+                .isInstanceOf(FieldValidationException.class)
+                .extracting("field")
+                .isEqualTo("categoryId");
+        assertThat(tx.getCategory()).isSameAs(comida);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TRX-10: editar lançamento de outro usuário responde não encontrado")
+    void trx10_naoEditaLancamentoAlheio() {
+        var id = UUID.randomUUID();
+        when(repository.findByIdAndUserId(id, userId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.update(userId, id, expense(comida))).isInstanceOf(NotFoundException.class);
+        verify(repository, never()).save(any());
     }
 }

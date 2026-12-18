@@ -1,5 +1,6 @@
 package dev.pedro.gastos.transactions;
 
+import dev.pedro.gastos.categories.Category;
 import dev.pedro.gastos.categories.CategoryService;
 import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.shared.NotFoundException;
@@ -27,21 +28,38 @@ public class TransactionService {
     }
 
     @Transactional
-    public Transaction create(UUID userId, CreateTransactionRequest request) {
-        var category = categories.visible(userId, request.categoryId());
-        if (category.getType() != request.type()) {
-            throw new FieldValidationException("categoryId", "Categoria não pertence a este tipo de lançamento");
-        }
+    public Transaction create(UUID userId, TransactionRequest request) {
+        var category = categoryFor(userId, request.type(), request);
         return transactions.save(new Transaction(
                 userId, request.type(), category, request.description().trim(), request.amount(), request.date()));
     }
 
+    /** O tipo do lançamento não muda: a nova categoria precisa ser do tipo que ele já tem. */
+    @Transactional
+    public Transaction update(UUID userId, UUID id, TransactionRequest request) {
+        var transaction = owned(userId, id);
+        var category = categoryFor(userId, transaction.getType(), request);
+        transaction.update(category, request.description().trim(), request.amount(), request.date());
+        return transactions.save(transaction);
+    }
+
     @Transactional
     public void delete(UUID userId, UUID id) {
-        // Busca pelo dono: lançamento de outro usuário responde 404, igual a um inexistente.
-        var transaction = transactions
+        transactions.delete(owned(userId, id));
+    }
+
+    // Busca pelo dono: lançamento de outro usuário responde 404, igual a um inexistente.
+    private Transaction owned(UUID userId, UUID id) {
+        return transactions
                 .findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NotFoundException("Lançamento não encontrado"));
-        transactions.delete(transaction);
+    }
+
+    private Category categoryFor(UUID userId, TransactionType type, TransactionRequest request) {
+        var category = categories.visible(userId, request.categoryId());
+        if (category.getType() != type) {
+            throw new FieldValidationException("categoryId", "Categoria não pertence a este tipo de lançamento");
+        }
+        return category;
     }
 }

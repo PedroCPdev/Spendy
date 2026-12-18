@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public record CreateTransactionRequest(
+public record TransactionRequest(
         @NotNull(message = "Informe o tipo") TransactionType type,
         @NotNull(message = "Escolha a categoria") UUID categoryId,
 

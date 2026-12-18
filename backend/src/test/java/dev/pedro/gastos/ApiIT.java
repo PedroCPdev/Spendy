@@ -348,6 +348,128 @@ class ApiIT {
     }
 
     @Test
+    @DisplayName("CAT-09: editar categoria muda nome e cor na lista, nos lançamentos e no resumo")
+    void cat09_editaCategoria() throws Exception {
+        var token = register();
+        var pet = createCategory(token, "EXPENSE", "Pet", "#ff8800");
+        createTx(token, "EXPENSE", pet, "80", "2026-12-07");
+        mvc.perform(auth(json(put("/api/categories/" + pet), """
+                        {"name":"Cachorro","color":"#00AA00"}"""), token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Cachorro"))
+                .andExpect(jsonPath("$.color").value("#00aa00"))
+                .andExpect(jsonPath("$.type").value("EXPENSE"));
+        mvc.perform(auth(get("/api/transactions").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$[0].categoryName").value("Cachorro"))
+                .andExpect(jsonPath("$[0].categoryColor").value("#00aa00"));
+        mvc.perform(auth(get("/api/summary").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$.byCategory[0].name").value("Cachorro"));
+    }
+
+    @Test
+    @DisplayName("CAT-10: renomear para nome existente responde 400; manter o próprio nome é permitido")
+    void cat10_nomeRepetidoAoEditar() throws Exception {
+        var token = register();
+        var pet = createCategory(token, "EXPENSE", "Pet", "#ff8800");
+        mvc.perform(auth(json(put("/api/categories/" + pet), """
+                        {"name":"COMIDA","color":"#ff8800"}"""), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").value("Já existe uma categoria com esse nome"));
+        mvc.perform(auth(json(put("/api/categories/" + pet), """
+                        {"name":"pet","color":"#123456"}"""), token)).andExpect(status().isOk());
+        mvc.perform(auth(json(put("/api/categories/" + pet), """
+                        {"name":"","color":"azul"}"""), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.color").exists());
+    }
+
+    @Test
+    @DisplayName("CAT-11: excluir categoria move os lançamentos para Outros e some da lista")
+    void cat11_excluiCategoria() throws Exception {
+        var token = register();
+        var pet = createCategory(token, "EXPENSE", "Pet", "#ff8800");
+        createTx(token, "EXPENSE", pet, "80", "2026-12-07");
+        mvc.perform(auth(delete("/api/categories/" + pet), token)).andExpect(status().isNoContent());
+        mvc.perform(auth(get("/api/categories"), token))
+                .andExpect(jsonPath("$[?(@.id == '%s')]".formatted(pet), hasSize(0)));
+        mvc.perform(auth(get("/api/transactions").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].categoryId").value("00000000-0000-0000-0000-000000000109"))
+                .andExpect(jsonPath("$[0].categoryName").value("Outros"));
+    }
+
+    @Test
+    @DisplayName("CAT-12: categoria padrão ou de outro usuário responde 404 ao editar ou excluir")
+    void cat12_naoAlteraAlheiaNemPadrao() throws Exception {
+        var ana = register();
+        var bia = register();
+        var pet = createCategory(ana, "EXPENSE", "Pet", "#ff8800");
+        var body = """
+                {"name":"Roubada","color":"#000000"}""";
+        mvc.perform(auth(json(put("/api/categories/" + pet), body), bia)).andExpect(status().isNotFound());
+        mvc.perform(auth(delete("/api/categories/" + pet), bia)).andExpect(status().isNotFound());
+        mvc.perform(auth(json(put("/api/categories/" + CAT.get("COMIDA")), body), ana))
+                .andExpect(status().isNotFound());
+        mvc.perform(auth(delete("/api/categories/" + CAT.get("COMIDA")), ana)).andExpect(status().isNotFound());
+        mvc.perform(auth(get("/api/categories"), ana))
+                .andExpect(jsonPath("$[?(@.id == '%s')].name".formatted(pet)).value("Pet"));
+    }
+
+    private static String txBody(String type, String category, String description, String amount, String date) {
+        return """
+                {"type":"%s","categoryId":"%s","description":"%s","amount":%s,"date":"%s"}""".formatted(type, CAT.getOrDefault(category, category), description, amount, date);
+    }
+
+    @Test
+    @DisplayName("TRX-08: editar lançamento atualiza a lista e o resumo")
+    void trx08_editaLancamento() throws Exception {
+        var token = register();
+        var id = createTx(token, "EXPENSE", "COMIDA", "100", "2026-12-10");
+        mvc.perform(auth(
+                        json(
+                                put("/api/transactions/" + id),
+                                txBody("EXPENSE", "LAZER", "Cinema", "45.5", "2026-12-12")),
+                        token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.description").value("Cinema"))
+                .andExpect(jsonPath("$.amount").value(45.5))
+                .andExpect(jsonPath("$.date").value("2026-12-12"))
+                .andExpect(jsonPath("$.categoryName").value("Lazer"));
+        mvc.perform(auth(get("/api/summary").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$.totalExpenses").value(45.5))
+                .andExpect(jsonPath("$.byCategory[0].name").value("Lazer"));
+    }
+
+    @Test
+    @DisplayName("TRX-09: edição inválida responde 400 com erro no campo")
+    void trx09_edicaoInvalida() throws Exception {
+        var token = register();
+        var id = createTx(token, "EXPENSE", "COMIDA", "100", "2026-12-10");
+        mvc.perform(auth(
+                        json(put("/api/transactions/" + id), txBody("EXPENSE", "COMIDA", "", "0", "2026-12-10")),
+                        token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.amount").exists())
+                .andExpect(jsonPath("$.errors.description").exists());
+        mvc.perform(auth(
+                        json(put("/api/transactions/" + id), txBody("EXPENSE", "FREELANCE", "X", "1", "2026-12-10")),
+                        token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.categoryId").exists());
+    }
+
+    @Test
+    @DisplayName("TRX-10: editar lançamento de outro usuário responde 404")
+    void trx10_naoEditaAlheio() throws Exception {
+        var ana = register();
+        var bia = register();
+        var id = createTx(ana, "EXPENSE", "COMIDA", "100", "2026-12-10");
+        mvc.perform(auth(
+                        json(put("/api/transactions/" + id), txBody("EXPENSE", "COMIDA", "X", "1", "2026-12-10")), bia))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("SEC-01: sexta senha errada do mesmo IP em 1 minuto responde 429")
     void sec01_limiteDeTentativas() throws Exception {
         var email = "limite-" + UUID.randomUUID() + "@mail.com";
