@@ -9,8 +9,11 @@ import static org.mockito.Mockito.when;
 
 import dev.pedro.gastos.auth.dto.LoginRequest;
 import dev.pedro.gastos.auth.dto.RegisterRequest;
+import dev.pedro.gastos.shared.AppProperties;
+import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.users.User;
 import dev.pedro.gastos.users.UserRepository;
+import java.time.Duration;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,12 +30,16 @@ class AuthServiceTest {
     private final TokenService tokens = Mockito.mock(TokenService.class);
     private AuthService service;
 
+    private static AppProperties props(String allowedEmails) {
+        return new AppProperties("x".repeat(32), Duration.ofDays(7), "http://localhost:5173", allowedEmails, 5);
+    }
+
     @BeforeEach
     void setUp() {
         when(encoder.encode("senha-ficticia-para-tempo-constante")).thenReturn("hash-ficticio");
         when(encoder.encode("senha1234")).thenReturn("hash");
         when(tokens.issue(any())).thenReturn("token");
-        service = new AuthService(users, encoder, tokens);
+        service = new AuthService(users, encoder, tokens, props(""));
     }
 
     @Test
@@ -101,5 +108,29 @@ class AuthServiceTest {
         assertThat(service.login(new LoginRequest("PEDRO@mail.com", "senha1234"))
                         .token())
                 .isEqualTo("token");
+    }
+
+    @Test
+    @DisplayName("SEC-02: com ALLOWED_EMAILS definido, recusa e-mail fora da lista")
+    void sec02_recusaEmailForaDaLista() {
+        service = new AuthService(users, encoder, tokens, props("pedro@mail.com, ana@mail.com"));
+
+        assertThatThrownBy(() -> service.register(new RegisterRequest("Bia", "bia@mail.com", "senha1234")))
+                .isInstanceOf(FieldValidationException.class)
+                .hasMessage("Cadastro não liberado para este e-mail")
+                .extracting("field")
+                .isEqualTo("email");
+        verify(users, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("SEC-02: e-mail da lista cadastra, sem diferenciar maiúsculas")
+    void sec02_aceitaEmailDaLista() {
+        service = new AuthService(users, encoder, tokens, props("Pedro@Mail.com"));
+        when(users.saveAndFlush(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var response = service.register(new RegisterRequest("Pedro", " pedro@mail.COM ", "senha1234"));
+
+        assertThat(response.user().email()).isEqualTo("pedro@mail.com");
     }
 }

@@ -25,6 +25,8 @@ app:
   jwt-secret: ${JWT_SECRET:}
   jwt-ttl: 7d
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  allowed-emails: ${ALLOWED_EMAILS:}
+  login-attempts-per-minute: 5
 
 management:
   endpoints:

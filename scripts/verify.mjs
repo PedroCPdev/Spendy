@@ -16,7 +16,7 @@
 // Caminho explícito: com NoDefaultCurrentDirectoryInExePath o cmd.exe não procura na pasta atual.
 const MVN = process.platform === 'win32' ? '.\\mvnw.cmd' : './mvnw';
 const FRONT = 'cd frontend && npx tsc -b && npx prettier --check src && npx oxlint && npx vitest run --reporter=verbose';
-const OPS = 'node --test scripts/keepalive.test.mjs';
+const OPS = 'node --test scripts/keepalive.test.mjs scripts/vercel-headers.test.mjs';
 
 const COMMANDS = {
   format: [

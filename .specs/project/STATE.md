@@ -41,6 +41,13 @@
 **Trade-off:** editar e excluir categoria ficaram para depois; as padrão não mudam de cor.
 **Impacto:** a cor vem da API; a migração V2 converte lançamentos antigos (coberto por `MigrationIT`).
 
+### AD-006: Proteções antes do deploy público (2026-12-18)
+
+**Decisão:** limite de 5 senhas erradas por IP por minuto (em memória), cadastro restrito por `ALLOWED_EMAILS` e CSP estrita na Vercel.
+**Razão:** login sem limite aceitava força bruta; cadastro aberto deixava estranhos usarem a API; token no localStorage fica exposto a XSS.
+**Trade-off:** o contador zera quando a API reinicia. O IP vem do último valor do X-Forwarded-For; se o Render tiver mais de um proxy, usuários diferentes podem dividir o mesmo contador.
+**Impacto:** `ALLOWED_EMAILS` precisa ser configurado no Render. A CSP libera só `https://*.onrender.com` para a API.
+
 ---
 
 ## Bloqueios Ativos

@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -344,5 +345,30 @@ class ApiIT {
                 .andExpect(jsonPath("$[13].custom").value(false))
                 .andExpect(jsonPath("$[14].name").value("Academia"))
                 .andExpect(jsonPath("$[14].custom").value(true));
+    }
+
+    @Test
+    @DisplayName("SEC-01: sexta senha errada do mesmo IP em 1 minuto responde 429")
+    void sec01_limiteDeTentativas() throws Exception {
+        var email = "limite-" + UUID.randomUUID() + "@mail.com";
+        mvc.perform(json(post("/api/auth/register"), """
+                        {"name":"Ana","email":"%s","password":"senha1234"}""".formatted(email))).andExpect(status().isCreated());
+        var wrong = """
+                {"email":"%s","password":"errada123"}""".formatted(email);
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(json(post("/api/auth/login"), wrong).header("X-Forwarded-For", "9.9.9.9, 203.0.113.7"))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(json(post("/api/auth/login"), wrong).header("X-Forwarded-For", "203.0.113.7"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.detail").value("Muitas tentativas de login. Tente de novo em 1 minuto."));
+        // Trocar o primeiro valor do cabeçalho não escapa do limite.
+        mvc.perform(json(post("/api/auth/login"), wrong).header("X-Forwarded-For", "1.2.3.4, 203.0.113.7"))
+                .andExpect(status().isTooManyRequests());
+        // Outro IP segue normal.
+        mvc.perform(json(post("/api/auth/login"), """
+                        {"email":"%s","password":"senha1234"}""".formatted(email)).header("X-Forwarded-For", "203.0.113.8"))
+                .andExpect(status().isOk());
     }
 }

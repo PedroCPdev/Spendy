@@ -42,6 +42,7 @@ O `verify` é a única definição de "passou". `full` e `build` precisam do Doc
 | API controller + banco | integration | `backend/src/test/**/*IT.java` |
 | Front componentes e hooks | unit (MSW) | `frontend/src/**/*.test.tsx` |
 | Workflow de keepalive | unit (node:test sobre o YAML) | `scripts/keepalive.test.mjs` |
+| Cabeçalhos da Vercel | unit (node:test sobre o JSON) | `scripts/vercel-headers.test.mjs` |
 | Demais configs de CI/deploy | none | — |
 
 ### Paralelismo

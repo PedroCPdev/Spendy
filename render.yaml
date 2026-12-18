@@ -18,3 +18,5 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         sync: false # https://seu-app.vercel.app (várias separadas por vírgula)
+      - key: ALLOWED_EMAILS
+        sync: false # e-mails liberados para cadastro, separados por vírgula

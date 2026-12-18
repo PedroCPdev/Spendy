@@ -3,6 +3,8 @@ package dev.pedro.gastos.auth;
 import dev.pedro.gastos.auth.dto.AuthResponse;
 import dev.pedro.gastos.auth.dto.LoginRequest;
 import dev.pedro.gastos.auth.dto.RegisterRequest;
+import dev.pedro.gastos.shared.AppProperties;
+import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.users.User;
 import dev.pedro.gastos.users.UserRepository;
 import dev.pedro.gastos.users.UserResponse;
@@ -19,19 +21,25 @@ public class AuthService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokens;
+    private final AppProperties props;
     // Hash usado quando o e-mail não existe: o bcrypt roda igual e o tempo de resposta não revela o cadastro.
     private final String dummyHash;
 
-    public AuthService(UserRepository users, PasswordEncoder passwordEncoder, TokenService tokens) {
+    public AuthService(
+            UserRepository users, PasswordEncoder passwordEncoder, TokenService tokens, AppProperties props) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.tokens = tokens;
+        this.props = props;
         this.dummyHash = passwordEncoder.encode("senha-ficticia-para-tempo-constante");
     }
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         var email = normalize(request.email());
+        if (!props.signupAllowed(email)) {
+            throw new FieldValidationException("email", "Cadastro não liberado para este e-mail");
+        }
         if (users.existsByEmail(email)) {
             throw new EmailInUseException();
         }
