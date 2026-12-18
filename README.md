@@ -12,11 +12,11 @@ Controle de gastos do mês. Você informa o salário, lança gastos e entradas e
 | --- | --- |
 | Conta | Cadastro e login com e-mail e senha. Cada usuário só vê os próprios dados. |
 | Salário | Valor fixo do mês, somado às entradas extras no total de entradas. |
-| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, com edição numa caixa sobre o painel e exclusão. |
-| Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Ao excluir, os lançamentos dela passam para "Outros". |
+| Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia como subtítulo, com edição numa caixa sobre o painel e exclusão. |
+| Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Painel | Cartões de salário, total de entradas, total gasto e saldo. Barras de gasto por categoria com valor, porcentagem e cor. Navegação entre meses. |
-| Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "+ Novo". "+ Nova categoria" e "+ Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
-| Celular | Telas a partir de 320px sem rolagem lateral. No celular, "+ Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
+| Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
+| Celular | Telas a partir de 320px sem rolagem lateral. No celular, "Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
 | Segurança | Senhas com BCrypt, token JWT de 7 dias, limite de 5 senhas erradas por minuto por IP, cadastro restrito a e-mails liberados e Content-Security-Policy no front. |
 
 ## Stack
@@ -73,6 +73,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | Nome Spendy no título e na aba, botão "Novo" sem o +, categorias em ordem alfabética e lançamentos agrupados por dia. |
 | 18/12/2026 | Campo de data do tamanho dos outros campos no celular. |
 | 18/12/2026 | Uso no celular: nada passa da largura da tela, formulários numa folha no rodapé e campos que não ampliam a página no iPhone. |
 | 18/12/2026 | Editar lançamentos, editar e excluir categorias, e criar categoria numa caixa sem trocar de aba. |

@@ -78,8 +78,16 @@ export function useCategories() {
   return useQuery({
     queryKey: keys.categories,
     queryFn: () => http('/api/categories', { schema: z.array(categorySchema) }),
+    select: sortByName,
     staleTime: 5 * 60 * 1000,
   })
+}
+
+const byName = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true })
+
+/** Categorias em ordem alfabética, sem diferenciar maiúsculas e acentos. */
+function sortByName(categories: Category[]): Category[] {
+  return [...categories].sort((a, b) => byName.compare(a.name, b.name))
 }
 
 export function useCreateCategory() {

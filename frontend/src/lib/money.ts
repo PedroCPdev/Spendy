@@ -27,8 +27,13 @@ export function todayIso(today = new Date()): string {
   return `${currentMonth(today)}-${String(today.getDate()).padStart(2, '0')}`
 }
 
-/** "2026-12-05" → "05/12". */
-export function shortDate(iso: string): string {
-  const [, m, d] = iso.split('-')
-  return `${d}/${m}`
+/** "2026-12-05" → "Sábado, 5 de dezembro". */
+export function dayLabel(iso: string): string {
+  const [year, m, d] = iso.split('-').map(Number)
+  const label = new Date(year, m - 1, d).toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  return label.charAt(0).toUpperCase() + label.slice(1)
 }

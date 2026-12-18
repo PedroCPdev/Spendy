@@ -14,7 +14,7 @@ async function openExpense() {
 }
 
 describe('celular', () => {
-  it('MOB-01: "+ Novo" abre o painel como folha; o fundo escuro fecha', async () => {
+  it('MOB-01: "Novo" abre o painel como folha; o fundo escuro fecha', async () => {
     await openExpense()
     await userEvent.click(screen.getByTestId('sheet-backdrop'))
     expect(panel()).toHaveClass('hidden')
@@ -38,7 +38,7 @@ describe('celular', () => {
     expect(screen.getByLabelText('Descrição')).toHaveClass('text-base', 'sm:text-sm')
   })
 
-  it('MOB-03: menu "+ Novo" abre para a direita no celular e para a esquerda no desktop', async () => {
+  it('MOB-03: menu "Novo" abre para a direita no celular e para a esquerda no desktop', async () => {
     renderApp()
     await screen.findByText('Total gasto')
     await userEvent.click(screen.getByRole('button', { name: /Novo/ }))
