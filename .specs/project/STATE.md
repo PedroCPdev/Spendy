@@ -62,6 +62,13 @@
 **Trade-off:** todo push verde na main republica a API, mesmo sem mudança no backend (cold start de alguns minutos no plano free). O hook publica o último commit da main, que pode ser mais novo que o testado se dois pushes chegarem juntos.
 **Impacto:** segredo `RENDER_DEPLOY_HOOK_URL` obrigatório no GitHub; sem ele o job pula o deploy.
 
+### AD-009: Tokens revogáveis e cadastro fechado por padrão (2026-12-18)
+
+**Decisão:** `users.token_version` vai no claim `ver` do JWT e é conferido no banco a cada requisição; "Sair" incrementa a versão. `ALLOWED_EMAILS` vazio fecha o cadastro (`*` abre). Cadastro limitado a 5 tentativas por IP por hora.
+**Razão:** auditoria de segurança: token vazado valia 7 dias sem como cancelar, e esquecer `ALLOWED_EMAILS` abria o cadastro para qualquer pessoa.
+**Trade-off:** uma consulta leve ao banco por requisição autenticada. Sair num aparelho desconecta todos. O token continua no `localStorage`: trocar por cookie HttpOnly exigiria a Vercel repassar `/api` ao Render na mesma origem, e o cold start do Render no plano free passa do tempo limite do proxy.
+**Impacto:** após o deploy todo usuário entra de novo (tokens antigos não têm `ver`). Supera a parte "vazio libera todos" do AD-006.
+
 ---
 
 ## Bloqueios Ativos
@@ -96,6 +103,7 @@ Nenhum.
 | 002 | Uso no celular (folha do + Novo, nada passa da tela, campo de data) | 2026-12-18 | 68316e9, 05c231a | Concluída |
 | 003 | Ajustes visuais (nome Spendy, botão Novo, categorias em ordem, lançamentos por dia) | 2026-12-18 | — | Concluída |
 | 005 | Calendário de gastos do mês acima dos lançamentos | 2026-12-18 | — | Concluída |
+| 006 | Endurecer a segurança (cadastro fechado, revogação de token, limite no cadastro, CSP) | 2026-12-18 | — | Concluída |
 
 ---
 

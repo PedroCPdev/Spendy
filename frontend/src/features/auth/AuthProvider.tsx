@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { logout } from './api'
 import { SESSION_EXPIRED, clearToken, getToken, saveToken } from './session'
 import { AuthContext } from './useAuth'
 
@@ -14,6 +15,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(() => {
+    // O http lê o token antes de qualquer await, então a chamada sai com ele mesmo após o clearToken.
+    // Sem rede, a saída local acontece igual; o token só expira no prazo normal.
+    logout().catch(() => {})
     clearToken()
     setToken(null)
     queryClient.clear()

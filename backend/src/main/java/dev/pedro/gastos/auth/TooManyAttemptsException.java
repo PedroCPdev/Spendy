@@ -4,8 +4,8 @@ public class TooManyAttemptsException extends RuntimeException {
 
     private final long retryAfterSeconds;
 
-    TooManyAttemptsException(long retryAfterSeconds) {
-        super("Muitas tentativas de login. Tente de novo em 1 minuto.");
+    TooManyAttemptsException(String message, long retryAfterSeconds) {
+        super(message);
         this.retryAfterSeconds = retryAfterSeconds;
     }
 

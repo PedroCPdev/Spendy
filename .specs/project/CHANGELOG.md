@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.4 · 2026-12-18 · quick 006-endurecer-seguranca
+
+Cadastro fechado sem `ALLOWED_EMAILS`, limite de 5 cadastros por IP por hora, "Sair" invalida o token em todos os aparelhos, CSP só com a API do Spendy e Postgres local preso a `127.0.0.1`. Todos precisam entrar de novo após o deploy.
+
 ## v0.3.3 · 2026-12-18 · quick 005-calendario
 
 Calendário do mês acima dos lançamentos, no estilo do GitHub: cada dia fica mais azul conforme o gasto, e o mouse ou toque mostra quantos lançamentos houve, o gasto e a data.

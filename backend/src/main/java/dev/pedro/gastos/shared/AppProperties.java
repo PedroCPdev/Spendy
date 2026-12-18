@@ -20,11 +20,14 @@ public record AppProperties(
         @NotNull Duration jwtTtl,
         @NotBlank String frontendUrl,
 
-        /** E-mails liberados para cadastro, separados por vírgula. Vazio libera qualquer e-mail. */
+        /** E-mails liberados para cadastro, separados por vírgula. Vazio fecha o cadastro; "*" libera qualquer um. */
         String allowedEmails,
 
         /** Senhas erradas aceitas por IP a cada minuto antes de responder 429. */
-        @Min(1) int loginAttemptsPerMinute) {
+        @Min(1) int loginAttemptsPerMinute,
+
+        /** Tentativas de cadastro aceitas por IP a cada hora antes de responder 429. */
+        @Min(1) int signupAttemptsPerHour) {
 
     /** FRONTEND_URL aceita várias origens separadas por vírgula (produção e previews da Vercel). */
     public List<String> allowedOrigins() {
@@ -33,7 +36,7 @@ public record AppProperties(
 
     public boolean signupAllowed(String normalizedEmail) {
         var allowed = splitComma(allowedEmails == null ? "" : allowedEmails);
-        return allowed.isEmpty() || allowed.stream().anyMatch(e -> e.equalsIgnoreCase(normalizedEmail));
+        return allowed.contains("*") || allowed.stream().anyMatch(e -> e.equalsIgnoreCase(normalizedEmail));
     }
 
     private static List<String> splitComma(String value) {

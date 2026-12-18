@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -68,6 +68,21 @@ describe('login e cadastro', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Sair' }))
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+    expect(getToken()).toBeNull()
+  })
+
+  it('SEC-04: sair pede à API para revogar o token atual', async () => {
+    let revokedWith: string | null = null
+    server.use(
+      http.post(`${API}/api/me/logout`, ({ request }) => {
+        revokedWith = request.headers.get('Authorization')
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderApp()
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair' }))
+
+    await waitFor(() => expect(revokedWith).toMatch(/^Bearer .+/))
     expect(getToken()).toBeNull()
   })
 

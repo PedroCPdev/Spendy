@@ -9,7 +9,8 @@ services:
       POSTGRES_USER: gastos
       POSTGRES_PASSWORD: gastos
     ports:
-      - '5433:5432'
+      # Só a própria máquina conecta: a porta não fica aberta para a rede local.
+      - '127.0.0.1:5433:5432'
     volumes:
       - spendy-pgdata:/var/lib/postgresql/data
     restart: unless-stopped

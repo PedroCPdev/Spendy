@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** Fluxo HTTP completo contra Postgres real (Testcontainers). Cada teste cria o próprio usuário. */
-@SpringBootTest(properties = "app.jwt-secret=segredo-de-teste-com-mais-de-32-bytes!!")
+@SpringBootTest(properties = {"app.jwt-secret=segredo-de-teste-com-mais-de-32-bytes!!", "app.allowed-emails=*"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class ApiIT {
@@ -42,13 +43,23 @@ class ApiIT {
 
     private String register() throws Exception {
         var email = "u" + UUID.randomUUID() + "@mail.com";
-        var body = mvc.perform(json(post("/api/auth/register"), """
+        var body = mvc.perform(signup("""
                         {"name":"Pedro","email":"%s","password":"senha1234"}""".formatted(email)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
         return JsonPath.read(body, "$.token");
+    }
+
+    /** Cada cadastro sai de um IP diferente: o limite por IP do cadastro não interfere nos outros testes. */
+    private static MockHttpServletRequestBuilder signup(String body) {
+        var ip = "10.%d.%d.%d"
+                .formatted(
+                        ThreadLocalRandom.current().nextInt(256),
+                        ThreadLocalRandom.current().nextInt(256),
+                        ThreadLocalRandom.current().nextInt(256));
+        return json(post("/api/auth/register"), body).header("X-Forwarded-For", ip);
     }
 
     private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder req, String body) {
@@ -93,7 +104,7 @@ class ApiIT {
     @Test
     @DisplayName("AUTH-01: cadastro com senha curta responde 400 com erro no campo")
     void auth01_senhaCurta() throws Exception {
-        mvc.perform(json(post("/api/auth/register"), """
+        mvc.perform(signup("""
                         {"name":"Pedro","email":"curta@mail.com","password":"123"}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.password").exists());
@@ -104,8 +115,8 @@ class ApiIT {
     void auth02_emailDuplicado() throws Exception {
         var body = """
                 {"name":"Pedro","email":"dup-%s@mail.com","password":"senha1234"}""".formatted(UUID.randomUUID());
-        mvc.perform(json(post("/api/auth/register"), body)).andExpect(status().isCreated());
-        mvc.perform(json(post("/api/auth/register"), body))
+        mvc.perform(signup(body)).andExpect(status().isCreated());
+        mvc.perform(signup(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("E-mail já cadastrado"));
     }
@@ -114,7 +125,7 @@ class ApiIT {
     @DisplayName("AUTH-03: login com senha errada responde 401")
     void auth03_loginSenhaErrada() throws Exception {
         var email = "login-" + UUID.randomUUID() + "@mail.com";
-        mvc.perform(json(post("/api/auth/register"), """
+        mvc.perform(signup("""
                         {"name":"Pedro","email":"%s","password":"senha1234"}""".formatted(email))).andExpect(status().isCreated());
         mvc.perform(json(post("/api/auth/login"), """
                         {"email":"%s","password":"senha1234"}""".formatted(email)))
@@ -473,7 +484,7 @@ class ApiIT {
     @DisplayName("SEC-01: sexta senha errada do mesmo IP em 1 minuto responde 429")
     void sec01_limiteDeTentativas() throws Exception {
         var email = "limite-" + UUID.randomUUID() + "@mail.com";
-        mvc.perform(json(post("/api/auth/register"), """
+        mvc.perform(signup("""
                         {"name":"Ana","email":"%s","password":"senha1234"}""".formatted(email))).andExpect(status().isCreated());
         var wrong = """
                 {"email":"%s","password":"errada123"}""".formatted(email);
@@ -492,5 +503,58 @@ class ApiIT {
         mvc.perform(json(post("/api/auth/login"), """
                         {"email":"%s","password":"senha1234"}""".formatted(email)).header("X-Forwarded-For", "203.0.113.8"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("SEC-05: sexto cadastro do mesmo IP em 1 hora responde 429")
+    void sec05_limiteDeCadastro() throws Exception {
+        var ip = "198.51.100." + ThreadLocalRandom.current().nextInt(1, 255);
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(json(post("/api/auth/register"), """
+                            {"name":"Ana","email":"lote-%s@mail.com","password":"senha1234"}""".formatted(UUID.randomUUID()))
+                            .header("X-Forwarded-For", ip))
+                    .andExpect(status().isCreated());
+        }
+        mvc.perform(json(post("/api/auth/register"), """
+                        {"name":"Ana","email":"lote-%s@mail.com","password":"senha1234"}""".formatted(UUID.randomUUID()))
+                        .header("X-Forwarded-For", ip))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.detail").value("Muitas tentativas de cadastro. Tente de novo em 1 hora."));
+    }
+
+    @Test
+    @DisplayName("SEC-04: sair invalida todos os tokens já emitidos do usuário")
+    void sec04_sairRevogaTokens() throws Exception {
+        var email = "sair-" + UUID.randomUUID() + "@mail.com";
+        var body = mvc.perform(signup("""
+                        {"name":"Ana","email":"%s","password":"senha1234"}""".formatted(email)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String first = JsonPath.read(body, "$.token");
+        String second = JsonPath.read(
+                mvc.perform(json(post("/api/auth/login"), """
+                                {"email":"%s","password":"senha1234"}""".formatted(email)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString(),
+                "$.token");
+
+        mvc.perform(auth(post("/api/me/logout"), first)).andExpect(status().isNoContent());
+
+        mvc.perform(auth(get("/api/me"), first)).andExpect(status().isUnauthorized());
+        mvc.perform(auth(get("/api/me"), second)).andExpect(status().isUnauthorized());
+        // Login novo depois de sair volta a funcionar.
+        String third = JsonPath.read(
+                mvc.perform(json(post("/api/auth/login"), """
+                                {"email":"%s","password":"senha1234"}""".formatted(email)))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString(),
+                "$.token");
+        mvc.perform(auth(get("/api/me"), third)).andExpect(status().isOk());
     }
 }

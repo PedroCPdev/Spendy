@@ -51,7 +51,7 @@ Não precisa criar tabelas. A API cria tudo na primeira vez que sobe.
    | `DATABASE_USERNAME` | usuário do Neon |
    | `DATABASE_PASSWORD` | senha do Neon |
    | `FRONTEND_URL` | `https://spendy.vercel.app` (ajuste no passo 3 se a Vercel der outro endereço) |
-   | `ALLOWED_EMAILS` | seu e-mail. Sem ele, qualquer pessoa pode criar conta |
+   | `ALLOWED_EMAILS` | seu e-mail (vários separados por vírgula). Vazio fecha o cadastro; `*` libera qualquer e-mail |
 
    O `JWT_SECRET` é gerado pelo Render. Não preencha.
 4. Clique em **Apply**. O primeiro build leva de 5 a 10 minutos.

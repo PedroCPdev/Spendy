@@ -18,4 +18,6 @@ run(`${mvn} -q spring-boot:run`, {
   DATABASE_PASSWORD: 'gastos',
   // Segredo só de desenvolvimento: fixo para o login continuar válido entre reinícios.
   JWT_SECRET: process.env.JWT_SECRET ?? 'segredo-local-de-desenvolvimento-com-32+bytes',
+  // Sem ALLOWED_EMAILS o cadastro fica fechado; no banco local qualquer e-mail pode criar conta.
+  ALLOWED_EMAILS: process.env.ALLOWED_EMAILS ?? '*',
 });

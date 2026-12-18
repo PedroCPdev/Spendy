@@ -31,7 +31,7 @@ class AuthServiceTest {
     private AuthService service;
 
     private static AppProperties props(String allowedEmails) {
-        return new AppProperties("x".repeat(32), Duration.ofDays(7), "http://localhost:5173", allowedEmails, 5);
+        return new AppProperties("x".repeat(32), Duration.ofDays(7), "http://localhost:5173", allowedEmails, 5, 5);
     }
 
     @BeforeEach
@@ -39,7 +39,7 @@ class AuthServiceTest {
         when(encoder.encode("senha-ficticia-para-tempo-constante")).thenReturn("hash-ficticio");
         when(encoder.encode("senha1234")).thenReturn("hash");
         when(tokens.issue(any())).thenReturn("token");
-        service = new AuthService(users, encoder, tokens, props(""));
+        service = new AuthService(users, encoder, tokens, props("*"));
     }
 
     @Test
@@ -120,6 +120,17 @@ class AuthServiceTest {
                 .hasMessage("Cadastro não liberado para este e-mail")
                 .extracting("field")
                 .isEqualTo("email");
+        verify(users, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("SEC-02: ALLOWED_EMAILS vazio fecha o cadastro")
+    void sec02_listaVaziaFechaCadastro() {
+        service = new AuthService(users, encoder, tokens, props(""));
+
+        assertThatThrownBy(() -> service.register(new RegisterRequest("Bia", "bia@mail.com", "senha1234")))
+                .isInstanceOf(FieldValidationException.class)
+                .hasMessage("Cadastro não liberado para este e-mail");
         verify(users, never()).saveAndFlush(any());
     }
 

@@ -19,7 +19,7 @@ Controle de gastos do mês. Você informa o salário e lança gastos e entradas 
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
 | Celular | Telas a partir de 320px sem rolagem lateral. No celular, "Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
-| Segurança | Senhas com BCrypt, token JWT de 7 dias, limite de 5 senhas erradas por minuto por IP, cadastro restrito a e-mails liberados e Content-Security-Policy no front. |
+| Segurança | Senhas com BCrypt e token JWT de 7 dias. "Sair" invalida o token em todos os aparelhos. Limite de 5 senhas erradas por minuto e 5 cadastros por hora por IP. Cadastro só para e-mails liberados (fechado se a lista estiver vazia). Content-Security-Policy no front liberando só a API. |
 
 ## Stack
 
@@ -56,6 +56,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | Segurança: "Sair" revoga o token, cadastro fechado sem `ALLOWED_EMAILS`, limite de cadastros por IP e CSP só com a API. |
 | 18/12/2026 | README com captura nova do painel, descrição atualizada e sem a seção de rodar localmente. |
 | 18/12/2026 | Calendário de gastos do mês acima dos lançamentos: dia mais azul conforme o gasto, com quantidade de lançamentos ao passar o mouse. |
 | 18/12/2026 | Gráfico de rosca nos gastos por categoria e botões com animação de clique e cursor de mãozinha. |

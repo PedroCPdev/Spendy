@@ -20,6 +20,12 @@ public class UserService {
         return users.findById(id).orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
     }
 
+    /** Invalida todos os tokens do usuário, em todos os aparelhos. */
+    @Transactional
+    public void revokeTokens(UUID id) {
+        get(id).revokeTokens();
+    }
+
     @Transactional
     public User updateSalary(UUID id, BigDecimal salary) {
         var user = get(id);

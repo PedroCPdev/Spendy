@@ -29,6 +29,7 @@ public class TokenService {
                 .expiresAt(now.plus(props.jwtTtl()))
                 .subject(user.getId().toString())
                 .claim("name", user.getName())
+                .claim("ver", user.getTokenVersion())
                 .build();
         var header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

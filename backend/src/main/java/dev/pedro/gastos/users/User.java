@@ -27,6 +27,10 @@ public class User {
     @Column(name = "created_at")
     private Instant createdAt;
 
+    /** Vai no claim "ver" do JWT; incrementar invalida todos os tokens já emitidos. */
+    @Column(name = "token_version")
+    private int tokenVersion;
+
     protected User() {}
 
     public User(String name, String email, String passwordHash) {
@@ -60,5 +64,13 @@ public class User {
 
     public void setSalary(BigDecimal salary) {
         this.salary = salary;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void revokeTokens() {
+        this.tokenVersion++;
     }
 }

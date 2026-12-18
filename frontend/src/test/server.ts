@@ -68,6 +68,7 @@ export const defaultHandlers = [
   http.get(`${API}/api/categories`, () => HttpResponse.json(categories)),
   http.get(`${API}/api/summary`, () => HttpResponse.json(summary)),
   http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
+  http.post(`${API}/api/me/logout`, () => new HttpResponse(null, { status: 204 })),
 ]
 
 export const server = setupServer(...defaultHandlers)
