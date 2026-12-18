@@ -92,7 +92,7 @@ export function ActivityCalendar({ month, items }: { month: string; items: Trans
   }, [activeDate])
 
   return (
-    <section aria-labelledby="calendar" className="rounded-xl border border-slate-200 bg-white p-5">
+    <section aria-labelledby="calendar" className="rounded-xl border border-slate-200 bg-card p-5">
       <h2 id="calendar" className="text-sm font-semibold text-slate-900">
         Calendário de gastos
       </h2>
@@ -139,7 +139,7 @@ export function ActivityCalendar({ month, items }: { month: string; items: Trans
               {active && (
                 <div
                   role="tooltip"
-                  className={`pointer-events-none absolute bottom-full z-10 mb-1.5 animate-fade-in rounded-md bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-white shadow-lg ${tooltipAlign(column)}`}
+                  className={`pointer-events-none absolute bottom-full z-10 mb-1.5 animate-fade-in rounded-md bg-slate-900 px-2.5 py-1.5 text-xs whitespace-nowrap text-slate-50 shadow-lg ${tooltipAlign(column)}`}
                 >
                   <span className="block font-medium">{detailLabel(day)}</span>
                   <span className="block text-slate-300">{dayLabel(day.date)}</span>

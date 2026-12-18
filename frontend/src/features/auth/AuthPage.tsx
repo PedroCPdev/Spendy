@@ -7,6 +7,7 @@ import { Button, Field, inputClass } from '../../components'
 import { ApiError } from '../../lib/http'
 import { login, register } from './api'
 import { useAuth } from './useAuth'
+import { ThemeToggle } from '../theme/ThemeToggle'
 
 const loginSchema = z.object({
   name: z.string(),
@@ -54,8 +55,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   })
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <main className="relative flex min-h-screen items-center justify-center p-4">
+      <ThemeToggle className="absolute top-4 right-4" />
+      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-card p-6 shadow-sm sm:p-8">
         <h1 className="text-2xl font-semibold text-slate-900">Spendy</h1>
         <p className="mt-1 text-sm text-slate-500">
           {isRegister ? 'Crie sua conta para começar.' : 'Entre para ver o seu mês.'}
@@ -92,7 +94,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             />
           </Field>
           {formError && (
-            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <p
+              role="alert"
+              className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:text-rose-400"
+            >
               {formError}
             </p>
           )}
@@ -104,7 +109,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {isRegister ? 'Já tem conta? ' : 'Ainda não tem conta? '}
           <Link
             to={isRegister ? '/login' : '/cadastro'}
-            className="font-medium text-indigo-600 hover:underline"
+            className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
           >
             {isRegister ? 'Entrar' : 'Criar conta'}
           </Link>

@@ -28,7 +28,7 @@ export function SidePanel({ tab, onTab }: { tab: PanelTab; onTab: (tab: PanelTab
             onClick={() => onTab(t.id)}
             className={`rounded-md py-1.5 text-xs font-medium ${
               tab === t.id
-                ? 'bg-white text-slate-900 shadow-sm'
+                ? 'bg-card text-slate-900 shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >

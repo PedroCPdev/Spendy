@@ -6,7 +6,7 @@ export function CategoryBreakdown({ items }: { items: MonthlySummary['byCategory
   return (
     <section
       aria-labelledby="by-category"
-      className="rounded-xl border border-slate-200 bg-white p-5"
+      className="rounded-xl border border-slate-200 bg-card p-5"
     >
       <h2 id="by-category" className="text-sm font-semibold text-slate-900">
         Gastos por categoria

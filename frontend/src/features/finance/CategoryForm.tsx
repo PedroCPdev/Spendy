@@ -115,7 +115,7 @@ export function CategoryForm({
               aria-label={`Cor ${preset}`}
               aria-pressed={color.toLowerCase() === preset}
               onClick={() => setValue('color', preset, { shouldValidate: true })}
-              className="size-7 rounded-full ring-offset-2 aria-pressed:ring-2 aria-pressed:ring-slate-700"
+              className="size-7 rounded-full ring-offset-2 ring-offset-card aria-pressed:ring-2 aria-pressed:ring-slate-700"
               style={{ backgroundColor: preset }}
             />
           ))}
@@ -130,7 +130,7 @@ export function CategoryForm({
           />
         </label>
         {errors.color && (
-          <p role="alert" className="text-xs text-rose-600">
+          <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
             {errors.color.message}
           </p>
         )}
@@ -143,12 +143,12 @@ export function CategoryForm({
         </span>
       </p>
       {errors.root && (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           {errors.root.message}
         </p>
       )}
       {saved && (
-        <p role="status" className="text-sm text-emerald-700">
+        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
           Categoria "{saved}" criada.
         </p>
       )}

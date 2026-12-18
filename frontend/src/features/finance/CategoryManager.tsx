@@ -78,7 +78,7 @@ function DeleteCategory({ category, onClose }: { category: Category; onClose: ()
         lançamentos dela passam para a categoria "Outros".
       </p>
       {remove.isError && (
-        <p role="alert" className="mt-3 text-sm text-rose-600">
+        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
           Não foi possível excluir a categoria. Tente de novo.
         </p>
       )}

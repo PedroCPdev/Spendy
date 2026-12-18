@@ -151,18 +151,18 @@ export function TransactionForm({
           <button
             type="button"
             onClick={() => setCreatingCategory(true)}
-            className="text-xs font-medium text-indigo-600 hover:underline"
+            className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
           >
             + Nova categoria
           </button>
         </Field>
         {errors.root && (
-          <p role="alert" className="text-sm text-rose-600">
+          <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
             {errors.root.message}
           </p>
         )}
         {saved && (
-          <p role="status" className="text-sm text-emerald-700">
+          <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
             {isExpense ? 'Gasto adicionado.' : 'Entrada adicionada.'}
           </p>
         )}

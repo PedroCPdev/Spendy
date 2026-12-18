@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
+/* O modo escuro é ligado pela classe .dark no <html> (public/theme.js e ThemeToggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
+  /* Fundo dos cartões, caixas e menus; vira cinza-azulado escuro no modo escuro. */
+  --color-card: #fff;
+
   --animate-fade-in: fade-in 180ms ease-out;
   --animate-pop-in: pop-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-sheet-up: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -73,6 +79,40 @@
 
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
+}
+
+/*
+ * Modo escuro: em vez de um dark: em cada classe, a escala slate é invertida (50 vira o mais escuro,
+ * 900 o mais claro) e os tons claros de rose, emerald e indigo viram fundos escuros tingidos.
+ * Os componentes continuam escrevendo bg-slate-50, text-slate-900 etc. e o tema troca os valores.
+ */
+.dark {
+  color-scheme: dark;
+  --color-card: oklch(21% 0.034 264);
+
+  --color-slate-50: oklch(15.5% 0.03 265);
+  --color-slate-100: oklch(26% 0.035 262);
+  --color-slate-200: oklch(30% 0.036 260);
+  --color-slate-300: oklch(40% 0.04 257);
+  --color-slate-400: oklch(58% 0.04 257);
+  --color-slate-500: oklch(71% 0.035 257);
+  --color-slate-600: oklch(79% 0.03 255);
+  --color-slate-700: oklch(86% 0.02 253);
+  --color-slate-800: oklch(92% 0.013 255);
+  --color-slate-900: oklch(97% 0.007 248);
+
+  --color-rose-50: oklch(26% 0.07 15);
+  --color-rose-100: oklch(31% 0.09 15);
+  --color-rose-200: oklch(40% 0.11 15);
+  --color-emerald-50: oklch(26% 0.05 163);
+  --color-indigo-100: oklch(35% 0.1 277);
+
+  /* Calendário: no escuro mais gasto acende mais, então a rampa de azul vai do escuro ao claro. */
+  --color-blue-200: oklch(36% 0.1 262);
+  --color-blue-400: oklch(46% 0.16 262);
+  --color-blue-600: oklch(56% 0.2 260);
+  --color-blue-800: oklch(66% 0.18 255);
+  --color-blue-900: oklch(95% 0.03 255);
 }
 
 /*

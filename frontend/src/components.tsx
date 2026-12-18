@@ -26,7 +26,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex animate-fade-in items-end justify-center bg-slate-900/40 sm:items-center sm:p-4"
+      className="fixed inset-0 z-40 flex animate-fade-in items-end justify-center bg-black/50 sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -42,7 +42,7 @@ export function Modal({
           event.stopPropagation()
           onClose()
         }}
-        className="max-h-[90dvh] w-full animate-sheet-up sm:animate-pop-in overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:pb-5 outline-none sm:max-w-md sm:rounded-2xl"
+        className="max-h-[90dvh] w-full animate-sheet-up sm:animate-pop-in overflow-y-auto overscroll-contain rounded-t-2xl bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:pb-5 outline-none sm:max-w-md sm:rounded-2xl"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 id={titleId} className="text-base font-semibold text-slate-900">
@@ -77,7 +77,7 @@ export function SecondaryButton({
 
 /** text-base no celular: o iOS amplia a página ao focar um campo com fonte menor que 16px. */
 export const inputClass =
-  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none sm:text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 aria-[invalid=true]:border-rose-400'
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-card px-3 py-2 text-base outline-none sm:text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 aria-[invalid=true]:border-rose-400'
 
 export function Field({
   label,
@@ -97,7 +97,7 @@ export function Field({
       </label>
       {children}
       {error && (
-        <p role="alert" className="text-xs text-rose-600">
+        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}

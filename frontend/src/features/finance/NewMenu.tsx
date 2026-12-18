@@ -45,7 +45,7 @@ export function NewMenu({ onSelect }: { onSelect: (tab: PanelTab) => void }) {
       {open && (
         <div
           role="menu"
-          className="absolute left-0 z-20 mt-2 origin-top animate-pop-in w-56 sm:right-0 sm:left-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
+          className="absolute left-0 z-20 mt-2 origin-top animate-pop-in w-56 sm:right-0 sm:left-auto overflow-hidden rounded-xl border border-slate-200 bg-card shadow-lg"
         >
           {OPTIONS.map((o) => (
             <button

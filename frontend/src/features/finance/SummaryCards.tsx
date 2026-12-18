@@ -8,14 +8,18 @@ export function SummaryCards({ summary }: { summary: MonthlySummary }) {
     {
       label: 'Total de entradas',
       value: summary.totalIncome,
-      tone: 'text-emerald-600',
+      tone: 'text-emerald-600 dark:text-emerald-400',
       hint: `inclui ${formatMoney(summary.extraIncome)} extras`,
     },
-    { label: 'Total gasto', value: summary.totalExpenses, tone: 'text-rose-600' },
+    {
+      label: 'Total gasto',
+      value: summary.totalExpenses,
+      tone: 'text-rose-600 dark:text-rose-400',
+    },
     {
       label: 'Saldo',
       value: summary.balance,
-      tone: negative ? 'text-rose-600' : 'text-indigo-600',
+      tone: negative ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400',
       hint: negative ? 'Saldo negativo' : 'Sobra do mês',
     },
   ]
@@ -25,7 +29,7 @@ export function SummaryCards({ summary }: { summary: MonthlySummary }) {
       {cards.map((c) => (
         <div
           key={c.label}
-          className={`min-w-0 rounded-xl border bg-white p-3 sm:p-4 ${
+          className={`min-w-0 rounded-xl border bg-card p-3 sm:p-4 ${
             c.label === 'Saldo' && negative ? 'border-rose-200 bg-rose-50' : 'border-slate-200'
           }`}
         >

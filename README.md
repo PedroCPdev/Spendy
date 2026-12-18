@@ -18,6 +18,7 @@ Controle de gastos do mês. Você informa o salário e lança gastos e entradas 
 | Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia da semana como subtítulo. Cada item tem botão de editar (abre uma caixa sobre o painel) e de excluir. |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
+| Modo escuro | Botão de lua/sol no topo do painel e na tela de login. A escolha fica salva no aparelho. Sem escolha, segue o tema do sistema. |
 | Celular | Telas a partir de 320px sem rolagem lateral. No celular, "Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
 | Segurança | Senhas com BCrypt e token JWT de 7 dias. "Sair" invalida o token em todos os aparelhos. Limite de 5 senhas erradas por minuto e 5 cadastros por hora por IP. Cadastro só para e-mails liberados (fechado se a lista estiver vazia). Content-Security-Policy no front liberando só a API. |
 
@@ -56,6 +57,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 18/12/2026 | Modo escuro com botão de lua/sol no painel e no login, salvo no aparelho e seguindo o sistema por padrão. |
 | 18/12/2026 | Segurança: "Sair" revoga o token, cadastro fechado sem `ALLOWED_EMAILS`, limite de cadastros por IP e CSP só com a API. |
 | 18/12/2026 | README com captura nova do painel, descrição atualizada e sem a seção de rodar localmente. |
 | 18/12/2026 | Calendário de gastos do mês acima dos lançamentos: dia mais azul conforme o gasto, com quantidade de lançamentos ao passar o mouse. |

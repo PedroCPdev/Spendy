@@ -24,13 +24,16 @@ export function TransactionList({ items }: { items: Transaction[] }) {
   return (
     <section
       aria-labelledby="transactions"
-      className="rounded-xl border border-slate-200 bg-white p-5"
+      className="rounded-xl border border-slate-200 bg-card p-5"
     >
       <h2 id="transactions" className="text-sm font-semibold text-slate-900">
         Lançamentos
       </h2>
       {remove.isError && (
-        <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <p
+          role="alert"
+          className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:text-rose-400"
+        >
           Não foi possível excluir o lançamento. Tente de novo.
         </p>
       )}
@@ -58,7 +61,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                       </span>
                     </div>
                     <span
-                      className={`text-sm font-semibold whitespace-nowrap tabular-nums sm:whitespace-normal ${income ? 'text-emerald-600' : 'text-rose-600'}`}
+                      className={`text-sm font-semibold whitespace-nowrap tabular-nums sm:whitespace-normal ${income ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
                     >
                       {income ? '+' : '−'} {formatMoney(t.amount)}
                     </span>
