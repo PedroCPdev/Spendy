@@ -13,6 +13,8 @@ public interface SavingsMovementRepository extends JpaRepository<SavingsMovement
 
     List<SavingsMovement> findByUserIdOrderByDateDescCreatedAtDesc(UUID userId);
 
+    void deleteByBoxId(UUID boxId);
+
     Optional<SavingsMovement> findByIdAndUserId(UUID id, UUID userId);
 
     /** Aportes menos resgates no período; zero sem movimentos. */

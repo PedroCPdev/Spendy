@@ -21,6 +21,9 @@ public class SavingsMovement {
     @Column(name = "user_id")
     private UUID userId;
 
+    @Column(name = "box_id")
+    private UUID boxId;
+
     @Enumerated(EnumType.STRING)
     private MovementType type;
 
@@ -34,9 +37,10 @@ public class SavingsMovement {
 
     protected SavingsMovement() {}
 
-    public SavingsMovement(UUID userId, MovementType type, BigDecimal amount, LocalDate date) {
+    public SavingsMovement(UUID userId, UUID boxId, MovementType type, BigDecimal amount, LocalDate date) {
         this.id = UUID.randomUUID();
         this.userId = userId;
+        this.boxId = boxId;
         this.type = type;
         this.amount = amount;
         this.date = date;
@@ -49,6 +53,10 @@ public class SavingsMovement {
 
     public UUID getUserId() {
         return userId;
+    }
+
+    public UUID getBoxId() {
+        return boxId;
     }
 
     public MovementType getType() {

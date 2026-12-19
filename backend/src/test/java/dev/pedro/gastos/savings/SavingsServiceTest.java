@@ -17,105 +17,126 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 class SavingsServiceTest {
 
-    private final SavingsRepository repository = Mockito.mock(SavingsRepository.class);
+    private final SavingsBoxRepository boxes = Mockito.mock(SavingsBoxRepository.class);
     private final SavingsMovementRepository movements = Mockito.mock(SavingsMovementRepository.class);
     /** 1h de 1º de janeiro em UTC ainda é 31 de dezembro em Brasília. */
     private final Clock clock = Clock.fixed(Instant.parse("2027-01-01T01:00:00Z"), ZoneId.of("America/Sao_Paulo"));
 
-    private final SavingsService service = new SavingsService(repository, movements, clock);
+    private final SavingsService service = new SavingsService(boxes, movements, clock);
     private final UUID userId = UUID.randomUUID();
 
-    @Test
-    @DisplayName("GUA-01: primeiro salvamento usa o mês atual de Brasília como início")
-    void gua01_salvaComMesAtual() {
-        when(repository.save(any(Savings.class))).thenAnswer(inv -> inv.getArgument(0));
+    @BeforeEach
+    void saveReturnsArgument() {
+        when(boxes.save(any(SavingsBox.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(movements.save(any(SavingsMovement.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
 
-        var saved = service.update(userId, new SavingsRequest(new BigDecimal("2000.00"), "NUBANK_TURBO", null));
-
-        assertThat(saved.getAmount()).isEqualByComparingTo("2000");
-        assertThat(saved.getOption()).isEqualTo(SavingsOption.NUBANK_TURBO);
-        assertThat(saved.annualRate()).isEqualByComparingTo("15.30");
-        assertThat(saved.getStartMonth()).isEqualTo(YearMonth.of(2026, 12));
+    private SavingsBox existing(YearMonth start) {
+        var box = new SavingsBox(userId, start);
+        box.update(null, BigDecimal.ONE, SavingsOption.NUBANK_CAIXINHA, null);
+        when(boxes.findByIdAndUserId(box.getId(), userId)).thenReturn(Optional.of(box));
+        return box;
     }
 
     @Test
-    @DisplayName("GUA-01: salvar de novo em outro mês mantém o mês de início")
-    void gua01_inicioNaoMuda() {
-        var existing = Savings.empty(userId, YearMonth.of(2026, 10));
-        when(repository.findById(userId)).thenReturn(Optional.of(existing));
-        when(repository.save(any(Savings.class))).thenAnswer(inv -> inv.getArgument(0));
+    @DisplayName("GUA-01 e GUA-14: caixinha nova usa o mês atual de Brasília como início")
+    void gua14_criaComMesAtual() {
+        var box = service.create(userId, new BoxRequest("  Turbo  ", new BigDecimal("5000.00"), "NUBANK_TURBO", null));
 
-        var saved = service.update(userId, new SavingsRequest(BigDecimal.TEN, "POUPANCA", null));
+        assertThat(box.getUserId()).isEqualTo(userId);
+        assertThat(box.getName()).isEqualTo("Turbo");
+        assertThat(box.getAmount()).isEqualByComparingTo("5000");
+        assertThat(box.annualRate()).isEqualByComparingTo("15.30");
+        assertThat(box.getStartMonth()).isEqualTo(YearMonth.of(2026, 12));
+    }
+
+    @Test
+    @DisplayName("GUA-15: editar muda nome, valor e investimento e mantém o mês de início")
+    void gua15_editaMantemInicio() {
+        var box = existing(YearMonth.of(2026, 10));
+
+        var saved = service.update(userId, box.getId(), new BoxRequest(" ", BigDecimal.TEN, "POUPANCA", null));
 
         assertThat(saved.getStartMonth()).isEqualTo(YearMonth.of(2026, 10));
+        assertThat(saved.getName()).isNull();
+        assertThat(saved.getAmount()).isEqualByComparingTo("10");
         assertThat(saved.annualRate()).isEqualByComparingTo("8.20");
     }
 
     @Test
     @DisplayName("GUA-01: em Outro a taxa é a digitada; fora de Outro a digitada é descartada")
     void gua01_taxaDigitada() {
-        when(repository.save(any(Savings.class))).thenAnswer(inv -> inv.getArgument(0));
-
-        var custom = service.update(userId, new SavingsRequest(BigDecimal.TEN, "CUSTOM", new BigDecimal("9.5")));
+        var custom = service.create(userId, new BoxRequest(null, BigDecimal.TEN, "CUSTOM", new BigDecimal("9.5")));
         assertThat(custom.annualRate()).isEqualByComparingTo("9.5");
 
-        var fixed = service.update(userId, new SavingsRequest(BigDecimal.TEN, "POUPANCA", new BigDecimal("9.5")));
+        var fixed = service.create(userId, new BoxRequest(null, BigDecimal.TEN, "POUPANCA", new BigDecimal("9.5")));
         assertThat(fixed.getCustomRate()).isNull();
     }
 
     @Test
     @DisplayName("GUA-02: investimento desconhecido ou Outro sem taxa viram erro no campo")
     void gua02_validaInvestimento() {
-        assertThatThrownBy(() -> service.update(userId, new SavingsRequest(BigDecimal.ONE, "BITCOIN", null)))
+        assertThatThrownBy(() -> service.create(userId, new BoxRequest(null, BigDecimal.ONE, "BITCOIN", null)))
                 .isInstanceOf(FieldValidationException.class)
                 .extracting("field")
                 .isEqualTo("option");
-        assertThatThrownBy(() -> service.update(userId, new SavingsRequest(BigDecimal.ONE, "CUSTOM", null)))
+        assertThatThrownBy(() -> service.create(userId, new BoxRequest(null, BigDecimal.ONE, "CUSTOM", null)))
                 .isInstanceOf(FieldValidationException.class)
                 .extracting("field")
                 .isEqualTo("customRate");
-        verify(repository, never()).save(any());
+        verify(boxes, never()).save(any());
     }
 
     @Test
-    @DisplayName("GUA-03: quem nunca salvou recebe zero na Caixinha Nubank a partir do mês atual")
-    void gua03_padrao() {
-        when(repository.findById(userId)).thenReturn(Optional.empty());
-
-        var empty = service.get(userId);
-
-        assertThat(empty.getAmount()).isEqualByComparingTo("0");
-        assertThat(empty.getOption()).isEqualTo(SavingsOption.NUBANK_CAIXINHA);
-        assertThat(empty.getStartMonth()).isEqualTo(YearMonth.of(2026, 12));
-    }
-
-    @Test
-    @DisplayName("GUA-11: aporte é salvo com o dono, o tipo, o valor e a data")
-    void gua11_registraAporte() {
-        when(movements.save(any(SavingsMovement.class))).thenAnswer(inv -> inv.getArgument(0));
+    @DisplayName("GUA-11 e GUA-18: aporte é salvo na caixinha com o dono, o tipo, o valor e a data")
+    void gua18_aporteNaCaixinha() {
+        var box = existing(YearMonth.of(2026, 12));
 
         var saved = service.addMovement(
-                userId, new MovementRequest(MovementType.DEPOSIT, new BigDecimal("500"), LocalDate.of(2026, 12, 19)));
+                userId,
+                box.getId(),
+                new MovementRequest(MovementType.DEPOSIT, new BigDecimal("500"), LocalDate.of(2026, 12, 19)));
 
         assertThat(saved.getUserId()).isEqualTo(userId);
+        assertThat(saved.getBoxId()).isEqualTo(box.getId());
         assertThat(saved.getType()).isEqualTo(MovementType.DEPOSIT);
         assertThat(saved.getAmount()).isEqualByComparingTo("500");
         assertThat(saved.getDate()).isEqualTo(LocalDate.of(2026, 12, 19));
     }
 
     @Test
-    @DisplayName("GUA-04: excluir movimento de outro usuário responde 404")
-    void gua04_excluirDeOutro() {
-        var id = UUID.randomUUID();
-        when(movements.findByIdAndUserId(id, userId)).thenReturn(Optional.empty());
+    @DisplayName("GUA-17: excluir a caixinha apaga os movimentos dela")
+    void gua17_excluiComMovimentos() {
+        var box = existing(YearMonth.of(2026, 12));
 
+        service.delete(userId, box.getId());
+
+        verify(movements).deleteByBoxId(box.getId());
+        verify(boxes).delete(box);
+    }
+
+    @Test
+    @DisplayName("GUA-04 e GUA-19: caixinha ou movimento de outro usuário responde 404")
+    void gua19_outroUsuario() {
+        var id = UUID.randomUUID();
+        when(boxes.findByIdAndUserId(id, userId)).thenReturn(Optional.empty());
+        when(movements.findByIdAndUserId(id, userId)).thenReturn(Optional.empty());
+        var request = new BoxRequest(null, BigDecimal.ONE, "POUPANCA", null);
+        var movement = new MovementRequest(MovementType.DEPOSIT, BigDecimal.ONE, LocalDate.of(2026, 12, 1));
+
+        assertThatThrownBy(() -> service.update(userId, id, request)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.delete(userId, id)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.addMovement(userId, id, movement)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.deleteMovement(userId, id)).isInstanceOf(NotFoundException.class);
+        verify(boxes, never()).delete(any());
+        verify(movements, never()).save(any());
         verify(movements, never()).delete(any());
     }
 }

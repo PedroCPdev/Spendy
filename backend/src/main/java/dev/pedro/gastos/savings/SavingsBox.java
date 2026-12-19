@@ -12,13 +12,18 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
 
+/** Uma caixinha: valor inicial, investimento e mês de início próprios. */
 @Entity
-@Table(name = "savings")
-public class Savings {
+@Table(name = "savings_boxes")
+public class SavingsBox {
 
     @Id
+    private UUID id;
+
     @Column(name = "user_id")
     private UUID userId;
+
+    private String name;
 
     private BigDecimal amount;
 
@@ -29,37 +34,40 @@ public class Savings {
     @Column(name = "custom_rate")
     private BigDecimal customRate;
 
-    /** Primeiro dia do mês em que o valor foi informado: a projeção conta a partir dele. */
+    /** Primeiro dia do mês de criação: a projeção conta a partir dele. */
     @Column(name = "start_month")
     private LocalDate startMonth;
 
-    @Column(name = "updated_at")
-    private Instant updatedAt;
+    @Column(name = "created_at")
+    private Instant createdAt;
 
-    protected Savings() {}
+    protected SavingsBox() {}
 
-    public Savings(UUID userId) {
+    public SavingsBox(UUID userId, YearMonth startMonth) {
+        this.id = UUID.randomUUID();
         this.userId = userId;
+        this.startMonth = startMonth.atDay(1);
+        this.createdAt = Instant.now();
     }
 
-    /** Valores de quem nunca salvou: nada guardado, Caixinha Nubank, começando no mês atual. */
-    static Savings empty(UUID userId, YearMonth month) {
-        var savings = new Savings(userId);
-        savings.update(BigDecimal.ZERO, SavingsOption.NUBANK_CAIXINHA, null, month);
-        return savings;
-    }
-
-    /** `month` vira o mês de início só se ainda não houver um. */
-    void update(BigDecimal amount, SavingsOption option, BigDecimal customRate, YearMonth month) {
+    /** Nome em branco vira nulo; a taxa digitada só fica em CUSTOM. O mês de início não muda. */
+    void update(String name, BigDecimal amount, SavingsOption option, BigDecimal customRate) {
+        this.name = name == null || name.isBlank() ? null : name.strip();
         this.amount = amount;
         this.option = option;
         this.customRate = option == SavingsOption.CUSTOM ? customRate : null;
-        if (this.startMonth == null) this.startMonth = month.atDay(1);
-        this.updatedAt = Instant.now();
+    }
+
+    public UUID getId() {
+        return id;
     }
 
     public UUID getUserId() {
         return userId;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public BigDecimal getAmount() {

@@ -28,22 +28,40 @@ class SavingsController {
         this.service = service;
     }
 
-    @GetMapping
-    SavingsResponse get(@AuthenticationPrincipal Jwt jwt) {
+    @GetMapping("/boxes")
+    List<BoxResponse> list(@AuthenticationPrincipal Jwt jwt) {
         var userId = CurrentUser.id(jwt);
-        return SavingsResponse.from(service.get(userId), service.movements(userId));
+        var movements = service.movementsByBox(userId);
+        return service.boxes(userId).stream()
+                .map(b -> BoxResponse.from(b, movements.getOrDefault(b.getId(), List.of())))
+                .toList();
     }
 
-    @PutMapping
-    SavingsResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody SavingsRequest request) {
-        var userId = CurrentUser.id(jwt);
-        return SavingsResponse.from(service.update(userId, request), service.movements(userId));
-    }
-
-    @PostMapping("/movements")
+    @PostMapping("/boxes")
     @ResponseStatus(HttpStatus.CREATED)
-    MovementResponse addMovement(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MovementRequest request) {
-        return MovementResponse.from(service.addMovement(CurrentUser.id(jwt), request));
+    BoxResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BoxRequest request) {
+        return BoxResponse.from(service.create(CurrentUser.id(jwt), request), List.of());
+    }
+
+    @PutMapping("/boxes/{id}")
+    BoxResponse update(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody BoxRequest request) {
+        var userId = CurrentUser.id(jwt);
+        var box = service.update(userId, id, request);
+        return BoxResponse.from(box, service.movementsByBox(userId).getOrDefault(id, List.of()));
+    }
+
+    @DeleteMapping("/boxes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        service.delete(CurrentUser.id(jwt), id);
+    }
+
+    @PostMapping("/boxes/{id}/movements")
+    @ResponseStatus(HttpStatus.CREATED)
+    MovementResponse addMovement(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody MovementRequest request) {
+        return MovementResponse.from(service.addMovement(CurrentUser.id(jwt), id, request));
     }
 
     @DeleteMapping("/movements/{id}")
