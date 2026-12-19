@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Modal } from '../../components'
+import { Button, Modal, SecondaryButton } from '../../components'
 import { dayLabel, formatMoney } from '../../lib/money'
 import { useDeleteTransaction } from './api'
-import type { Transaction } from './api'
+import type { DeleteScope, Transaction } from './api'
 import { TransactionForm } from './TransactionForm'
 
 /** Agrupa por data mantendo a ordem da API (mais recente primeiro). */
@@ -19,7 +19,15 @@ function groupByDay(items: Transaction[]): { date: string; items: Transaction[] 
 export function TransactionList({ items }: { items: Transaction[] }) {
   const remove = useDeleteTransaction()
   const [editing, setEditing] = useState<Transaction | null>(null)
+  const [deleting, setDeleting] = useState<Transaction | null>(null)
   const close = () => setEditing(null)
+
+  // Recorrente pede o alcance numa caixa; lançamento comum exclui direto.
+  const onDelete = (t: Transaction) => (t.recurring ? setDeleting(t) : remove.mutate({ id: t.id }))
+  const deleteWith = (scope: DeleteScope) => {
+    if (deleting) remove.mutate({ id: deleting.id, scope })
+    setDeleting(null)
+  }
 
   return (
     <section
@@ -58,6 +66,11 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                           style={{ backgroundColor: t.categoryColor }}
                         />
                         {t.categoryName}
+                        {t.recurring && (
+                          <span className="ml-1 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                            <span aria-hidden="true">↻ </span>Recorrente
+                          </span>
+                        )}
                       </span>
                     </div>
                     <span
@@ -77,7 +90,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                       type="button"
                       aria-label={`Excluir ${t.description}`}
                       disabled={remove.isPending}
-                      onClick={() => remove.mutate(t.id)}
+                      onClick={() => onDelete(t)}
                       className="-mx-1 rounded-md p-2 text-slate-400 sm:mx-0 sm:px-2 sm:py-1 hover:bg-rose-50 hover:text-rose-600"
                     >
                       ✕
@@ -100,6 +113,25 @@ export function TransactionList({ items }: { items: Transaction[] }) {
             onDone={close}
             onCancel={close}
           />
+        </Modal>
+      )}
+      {deleting && (
+        <Modal title="Excluir lançamento recorrente" onClose={() => setDeleting(null)}>
+          <p className="text-sm text-slate-600">
+            "{deleting.description}" se repete todo mês. O que você quer excluir?
+          </p>
+          <div className="mt-4 flex flex-col gap-2">
+            <SecondaryButton type="button" onClick={() => deleteWith('ONE')}>
+              Só este mês
+            </SecondaryButton>
+            <Button
+              type="button"
+              className="bg-rose-600 hover:bg-rose-700"
+              onClick={() => deleteWith('FOLLOWING')}
+            >
+              Este e os próximos
+            </Button>
+          </div>
         </Modal>
       )}
     </section>

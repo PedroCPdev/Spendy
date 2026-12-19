@@ -27,6 +27,8 @@ const transactionSchema = z.object({
   description: z.string(),
   amount: z.number(),
   date: z.string(),
+  // Padrão falso: o front publicado antes da API nova continua lendo a resposta antiga.
+  recurring: z.boolean().default(false),
 })
 
 const summarySchema = z.object({
@@ -57,7 +59,11 @@ export type NewTransaction = {
   description: string
   amount: number
   date: string
+  recurring: boolean
 }
+
+/** Alcance da exclusão de um lançamento recorrente. Sem escopo, exclui só ele. */
+export type DeleteScope = 'ONE' | 'FOLLOWING'
 
 export type NewCategory = { type: TransactionType; name: string; color: string }
 
@@ -177,7 +183,8 @@ export function useUpdateTransaction() {
 export function useDeleteTransaction() {
   const invalidate = useInvalidateFinance()
   return useMutation({
-    mutationFn: (id: string) => http(`/api/transactions/${id}`, { method: 'DELETE' }),
+    mutationFn: ({ id, scope }: { id: string; scope?: DeleteScope }) =>
+      http(`/api/transactions/${id}${scope ? `?scope=${scope}` : ''}`, { method: 'DELETE' }),
     onSuccess: invalidate,
   })
 }

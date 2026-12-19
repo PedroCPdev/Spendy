@@ -146,6 +146,7 @@ describe('editar lançamento', () => {
       description: 'Mercado',
       amount: 350.9,
       date: '2026-12-20',
+      recurring: false,
     })
     expect(await screen.findByText('R$ 450,90')).toBeInTheDocument()
   })

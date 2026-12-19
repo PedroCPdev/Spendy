@@ -16,6 +16,7 @@ const schema = z.object({
   amount: amountField({ allowZero: false, label: 'um valor' }),
   categoryId: z.string().min(1, 'Escolha a categoria'),
   date: z.string().min(1, 'Informe a data'),
+  recurring: z.boolean(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -59,8 +60,9 @@ export function TransactionForm({
           amount: String(transaction.amount).replace('.', ','),
           categoryId: transaction.categoryId,
           date: transaction.date,
+          recurring: transaction.recurring,
         }
-      : { description: '', amount: '', categoryId: '', date: todayIso() },
+      : { description: '', amount: '', categoryId: '', date: todayIso(), recurring: false },
   })
 
   // A categoria criada na caixa só pode ser selecionada depois que a opção existir no <select>.
@@ -81,7 +83,13 @@ export function TransactionForm({
         return
       }
       await create.mutateAsync(input)
-      reset({ description: '', amount: '', categoryId: values.categoryId, date: values.date })
+      reset({
+        description: '',
+        amount: '',
+        categoryId: values.categoryId,
+        date: values.date,
+        recurring: false,
+      })
       setSaved(true)
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
@@ -156,6 +164,21 @@ export function TransactionForm({
             + Nova categoria
           </button>
         </Field>
+        <div>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              className="size-4 rounded accent-indigo-600"
+              {...register('recurring')}
+            />
+            Repetir todo mês
+          </label>
+          <p className="mt-1 text-xs text-slate-500">
+            {transaction?.recurring
+              ? 'Mudanças valem para este mês e os próximos. Desmarque para parar de repetir.'
+              : 'Aparece de novo nos próximos meses até você desmarcar.'}
+          </p>
+        </div>
         {errors.root && (
           <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
             {errors.root.message}

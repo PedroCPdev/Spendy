@@ -16,6 +16,7 @@ Controle de gastos do mês. Você informa o salário e lança gastos e entradas 
 | Gastos por categoria | Gráfico de rosca com o total no centro. Passar o mouse numa fatia mostra categoria, valor e porcentagem. Ao lado, uma barra por categoria com cor, valor e porcentagem, da maior para a menor. |
 | Calendário de gastos | Mês em semanas completas de domingo a sábado. Cada dia fica mais azul quanto mais você gastou, com legenda de "Menos" a "Mais". Passar o mouse ou tocar num dia mostra quantos lançamentos ele teve. |
 | Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia da semana como subtítulo. Cada item tem botão de editar (abre uma caixa sobre o painel) e de excluir. |
+| Recorrentes | A caixa "Repetir todo mês" faz o gasto ou a entrada aparecer de novo nos meses seguintes, no mesmo dia (dia 31 cai no último dia dos meses curtos). A lista marca esses lançamentos com o selo "Recorrente". Editar com a caixa marcada muda este mês e os próximos; desmarcar para a repetição. Ao excluir, você escolhe "Só este mês" ou "Este e os próximos". |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
 | Modo escuro | Botão de lua/sol no topo do painel e na tela de login. A escolha fica salva no aparelho. Sem escolha, segue o tema do sistema. |
@@ -57,6 +58,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 19/12/2026 | Lançamentos recorrentes: "Repetir todo mês" no formulário, selo "Recorrente" na lista e exclusão de só um mês ou deste em diante. |
 | 18/12/2026 | Modo escuro com botão de lua/sol no painel e no login, salvo no aparelho e seguindo o sistema por padrão. |
 | 18/12/2026 | Segurança: "Sair" revoga o token, cadastro fechado sem `ALLOWED_EMAILS`, limite de cadastros por IP e CSP só com a API. |
 | 18/12/2026 | README com captura nova do painel, descrição atualizada e sem a seção de rodar localmente. |
