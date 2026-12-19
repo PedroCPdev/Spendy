@@ -67,7 +67,7 @@ export function TransactionList({ items }: { items: Transaction[] }) {
                         />
                         {t.categoryName}
                         {t.recurring && (
-                          <span className="ml-1 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                          <span className="ml-1 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                             <span aria-hidden="true">↻ </span>Recorrente
                           </span>
                         )}
