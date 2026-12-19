@@ -21,4 +21,12 @@ public record TransactionRequest(
         @Digits(integer = 10, fraction = 2, message = "Use no máximo 2 casas decimais")
         BigDecimal amount,
 
-        @NotNull(message = "Informe a data") LocalDate date) {}
+        @NotNull(message = "Informe a data") LocalDate date,
+
+        /** Repetir todo mês. Ausente conta como falso. */
+        Boolean recurring) {
+
+    public boolean wantsRecurring() {
+        return Boolean.TRUE.equals(recurring);
+    }
+}

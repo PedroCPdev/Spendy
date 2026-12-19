@@ -12,7 +12,8 @@ public record TransactionResponse(
         String categoryColor,
         String description,
         BigDecimal amount,
-        LocalDate date) {
+        LocalDate date,
+        boolean recurring) {
 
     public static TransactionResponse from(Transaction t) {
         return new TransactionResponse(
@@ -23,6 +24,7 @@ public record TransactionResponse(
                 t.getCategory().getColor(),
                 t.getDescription(),
                 t.getAmount(),
-                t.getOccurredOn());
+                t.getOccurredOn(),
+                t.isRecurring());
     }
 }

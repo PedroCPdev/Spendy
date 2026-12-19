@@ -50,7 +50,10 @@ class TransactionController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        service.delete(CurrentUser.id(jwt), id);
+    void delete(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "ONE") DeleteScope scope) {
+        service.delete(CurrentUser.id(jwt), id, scope);
     }
 }

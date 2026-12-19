@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+import dev.pedro.gastos.transactions.RecurrenceService;
 import dev.pedro.gastos.transactions.TransactionRepository;
 import dev.pedro.gastos.transactions.TransactionRepository.CategoryTotal;
 import dev.pedro.gastos.transactions.TransactionType;
@@ -23,7 +24,8 @@ class SummaryServiceTest {
 
     private final UserService users = Mockito.mock(UserService.class);
     private final TransactionRepository repository = Mockito.mock(TransactionRepository.class);
-    private final SummaryService service = new SummaryService(users, repository);
+    private final RecurrenceService recurrences = Mockito.mock(RecurrenceService.class);
+    private final SummaryService service = new SummaryService(users, repository, recurrences);
     private final UUID userId = UUID.randomUUID();
 
     @BeforeEach
@@ -91,6 +93,18 @@ class SummaryServiceTest {
         assertThat(byCategory).extracting(MonthlySummary.CategoryShare::name).containsExactly("Pet", "Lazer");
         assertThat(byCategory.get(0).percent()).isEqualByComparingTo("75.0");
         assertThat(byCategory.get(0).color()).isEqualTo("#ff8800");
+    }
+
+    @Test
+    @DisplayName("REC-04: gera as ocorrências recorrentes do mês antes de somar")
+    void rec04_geraAntesDeSomar() {
+        totals();
+        var order = Mockito.inOrder(recurrences, repository);
+
+        service.monthly(userId, YearMonth.of(2027, 1));
+
+        order.verify(recurrences).materialize(userId, YearMonth.of(2027, 1));
+        order.verify(repository).totalsByCategory(eq(userId), any(), any());
     }
 
     @Test

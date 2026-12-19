@@ -25,7 +25,8 @@ class TransactionServiceTest {
 
     private final TransactionRepository repository = Mockito.mock(TransactionRepository.class);
     private final CategoryService categories = Mockito.mock(CategoryService.class);
-    private final TransactionService service = new TransactionService(repository, categories);
+    private final RecurrenceService recurrences = Mockito.mock(RecurrenceService.class);
+    private final TransactionService service = new TransactionService(repository, categories, recurrences);
     private final UUID userId = UUID.randomUUID();
     private final Category comida = new Category(null, TransactionType.EXPENSE, "Comida", "#f97316");
     private final Category freelance = new Category(null, TransactionType.INCOME, "Freelance", "#10b981");
@@ -36,7 +37,8 @@ class TransactionServiceTest {
                 category.getId(),
                 " Mercado ",
                 new BigDecimal("120.50"),
-                LocalDate.of(2026, 12, 10));
+                LocalDate.of(2026, 12, 10),
+                null);
     }
 
     @Test
@@ -102,7 +104,7 @@ class TransactionServiceTest {
         var id = UUID.randomUUID();
         when(repository.findByIdAndUserId(id, userId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.delete(userId, id)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.delete(userId, id, DeleteScope.ONE)).isInstanceOf(NotFoundException.class);
         verify(repository, never()).delete(any());
     }
 
@@ -142,6 +144,139 @@ class TransactionServiceTest {
                 .isEqualTo("categoryId");
         assertThat(tx.getCategory()).isSameAs(comida);
         verify(repository, never()).save(any());
+    }
+
+    private TransactionRequest withRecurring(TransactionRequest r, boolean recurring, LocalDate date) {
+        return new TransactionRequest(r.type(), r.categoryId(), r.description(), r.amount(), date, recurring);
+    }
+
+    /** Lançamento já recorrente, com série real, buscável pelo dono. */
+    private Transaction recurringExisting(LocalDate date) {
+        var tx = new Transaction(userId, TransactionType.EXPENSE, comida, "Aluguel", BigDecimal.TEN, date);
+        tx.attach(new Recurrence(tx), YearMonth.from(date));
+        when(repository.findByIdAndUserId(tx.getId(), userId)).thenReturn(Optional.of(tx));
+        when(repository.save(tx)).thenReturn(tx);
+        return tx;
+    }
+
+    @Test
+    @DisplayName("REC-01: criar com recorrente marcado começa a série")
+    void rec01_criaRecorrente() {
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
+        when(repository.save(any(Transaction.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var saved = service.create(userId, withRecurring(expense(comida), true, LocalDate.of(2026, 12, 10)));
+
+        verify(recurrences).start(saved);
+    }
+
+    @Test
+    @DisplayName("REC-01: criar sem o campo recorrente cria lançamento comum")
+    void rec01_semCampoNaoRecorre() {
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
+        when(repository.save(any(Transaction.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.create(userId, expense(comida));
+
+        verify(recurrences, never()).start(any());
+    }
+
+    @Test
+    @DisplayName("REC-02: listar gera antes as ocorrências do mês")
+    void rec02_listaGeraAntes() {
+        var order = Mockito.inOrder(recurrences, repository);
+
+        service.list(userId, YearMonth.of(2027, 1));
+
+        order.verify(recurrences).materialize(userId, YearMonth.of(2027, 1));
+        order.verify(repository)
+                .findByUserIdAndOccurredOnBetweenOrderByOccurredOnDescCreatedAtDesc(
+                        userId, LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 31));
+    }
+
+    @Test
+    @DisplayName("REC-06: editar ocorrência mantendo recorrente aplica nas seguintes")
+    void rec06_editaMantendo() {
+        var tx = recurringExisting(LocalDate.of(2027, 2, 5));
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
+
+        service.update(userId, tx.getId(), withRecurring(expense(comida), true, LocalDate.of(2027, 2, 20)));
+
+        verify(recurrences).applyFrom(tx);
+        verify(recurrences, never()).endAt(any());
+        assertThat(tx.getOccurredOn()).isEqualTo(LocalDate.of(2027, 2, 20));
+    }
+
+    @Test
+    @DisplayName("REC-07: editar ocorrência desmarcando recorrente encerra a série")
+    void rec07_desmarcaEncerra() {
+        var tx = recurringExisting(LocalDate.of(2027, 2, 5));
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
+
+        service.update(userId, tx.getId(), withRecurring(expense(comida), false, LocalDate.of(2027, 2, 5)));
+
+        verify(recurrences).endAt(tx);
+        verify(recurrences, never()).applyFrom(any());
+    }
+
+    @Test
+    @DisplayName("REC-08: marcar recorrente num lançamento comum começa a série")
+    void rec08_marcaComum() {
+        var tx = existing();
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
+        when(repository.save(tx)).thenReturn(tx);
+
+        service.update(userId, tx.getId(), withRecurring(expense(comida), true, LocalDate.of(2026, 12, 1)));
+
+        verify(recurrences).start(tx);
+    }
+
+    @Test
+    @DisplayName("REC-15: ocorrência recorrente não muda de mês")
+    void rec15_naoMudaDeMes() {
+        var tx = recurringExisting(LocalDate.of(2027, 2, 5));
+        when(categories.visible(userId, comida.getId())).thenReturn(comida);
+
+        assertThatThrownBy(() -> service.update(
+                        userId, tx.getId(), withRecurring(expense(comida), true, LocalDate.of(2027, 3, 5))))
+                .isInstanceOf(FieldValidationException.class)
+                .extracting("field")
+                .isEqualTo("date");
+        assertThat(tx.getOccurredOn()).isEqualTo(LocalDate.of(2027, 2, 5));
+        verify(recurrences, never()).applyFrom(any());
+    }
+
+    @Test
+    @DisplayName("REC-09: excluir só esta ocorrência não mexe na série")
+    void rec09_excluiSoEsta() {
+        var tx = recurringExisting(LocalDate.of(2027, 2, 5));
+
+        service.delete(userId, tx.getId(), DeleteScope.ONE);
+
+        verify(repository).delete(tx);
+        verify(recurrences, never()).endAt(any());
+    }
+
+    @Test
+    @DisplayName("REC-10: excluir esta e as próximas encerra a série")
+    void rec10_excluiSeguintes() {
+        var tx = recurringExisting(LocalDate.of(2027, 2, 5));
+
+        service.delete(userId, tx.getId(), DeleteScope.FOLLOWING);
+
+        verify(recurrences).endAt(tx);
+        verify(repository).delete(tx);
+    }
+
+    @Test
+    @DisplayName("REC-11: excluir esta e as próximas de outro usuário responde não encontrado")
+    void rec11_naoEncerraSerieAlheia() {
+        var id = UUID.randomUUID();
+        when(repository.findByIdAndUserId(id, userId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.delete(userId, id, DeleteScope.FOLLOWING))
+                .isInstanceOf(NotFoundException.class);
+        verify(recurrences, never()).endAt(any());
     }
 
     @Test

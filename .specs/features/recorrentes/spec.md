@@ -75,7 +75,7 @@ Contas fixas (aluguel, internet, assinaturas) e entradas fixas (mesada, aluguel 
 | REC-01 | Repetir | T2 | | | | Pendente |
 | REC-02 | Repetir | T2 | | | | Pendente |
 | REC-03 | Repetir | T2 | | | | Pendente |
-| REC-04 | Repetir | T3 | | | | Pendente |
+| REC-04 | Repetir | T2 | | | | Pendente |
 | REC-05 | Repetir | T2 | | | | Pendente |
 | REC-16 | Repetir | T2 | | | | Pendente |
 | REC-06 | Editar | T2 | | | | Pendente |

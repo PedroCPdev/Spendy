@@ -1,6 +1,7 @@
 package dev.pedro.gastos.summary;
 
 import dev.pedro.gastos.summary.MonthlySummary.CategoryShare;
+import dev.pedro.gastos.transactions.RecurrenceService;
 import dev.pedro.gastos.transactions.TransactionRepository;
 import dev.pedro.gastos.transactions.TransactionRepository.CategoryTotal;
 import dev.pedro.gastos.transactions.TransactionType;
@@ -21,14 +22,18 @@ public class SummaryService {
 
     private final UserService users;
     private final TransactionRepository transactions;
+    private final RecurrenceService recurrences;
 
-    public SummaryService(UserService users, TransactionRepository transactions) {
+    public SummaryService(UserService users, TransactionRepository transactions, RecurrenceService recurrences) {
         this.users = users;
         this.transactions = transactions;
+        this.recurrences = recurrences;
     }
 
-    @Transactional(readOnly = true)
+    /** Gera antes as ocorrências recorrentes que faltam no mês, para que entrem nos totais. */
+    @Transactional
     public MonthlySummary monthly(UUID userId, YearMonth month) {
+        recurrences.materialize(userId, month);
         var salary = users.get(userId).getSalary();
         var totals = transactions.totalsByCategory(userId, month.atDay(1), month.atEndOfMonth());
 

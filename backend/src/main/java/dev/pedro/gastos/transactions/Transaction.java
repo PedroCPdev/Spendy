@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.UUID;
 
 @Entity
@@ -42,6 +43,15 @@ public class Transaction {
     @Column(name = "created_at")
     private Instant createdAt;
 
+    /** Série de que esta linha é ocorrência; nulo em lançamento comum. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recurrence_id")
+    private Recurrence recurrence;
+
+    /** Mês da série que esta ocorrência representa (dia 1). */
+    @Column(name = "recurrence_month")
+    private LocalDate recurrenceMonth;
+
     protected Transaction() {}
 
     public Transaction(
@@ -66,6 +76,28 @@ public class Transaction {
         this.description = description;
         this.amount = amount;
         this.occurredOn = occurredOn;
+    }
+
+    void attach(Recurrence recurrence, YearMonth month) {
+        this.recurrence = recurrence;
+        this.recurrenceMonth = month.atDay(1);
+    }
+
+    void detach() {
+        this.recurrence = null;
+        this.recurrenceMonth = null;
+    }
+
+    public boolean isRecurring() {
+        return recurrence != null;
+    }
+
+    public Recurrence getRecurrence() {
+        return recurrence;
+    }
+
+    public YearMonth getRecurrenceMonth() {
+        return recurrenceMonth == null ? null : YearMonth.from(recurrenceMonth);
     }
 
     public UUID getId() {

@@ -21,6 +21,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     Optional<Transaction> findByIdAndUserId(UUID id, UUID userId);
 
+    List<Transaction> findByRecurrence(Recurrence recurrence);
+
+    List<Transaction> findByRecurrenceAndRecurrenceMonthAfter(Recurrence recurrence, LocalDate month);
+
     /** Move todos os lançamentos de uma categoria para outra; devolve quantos mudaram. */
     @Modifying
     @Query("update Transaction t set t.category = :to where t.category = :from")

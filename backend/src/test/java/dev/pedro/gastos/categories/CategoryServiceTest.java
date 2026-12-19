@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.shared.NotFoundException;
+import dev.pedro.gastos.transactions.RecurrenceRepository;
 import dev.pedro.gastos.transactions.TransactionRepository;
 import dev.pedro.gastos.transactions.TransactionType;
 import java.util.Optional;
@@ -22,7 +23,8 @@ class CategoryServiceTest {
 
     private final CategoryRepository repository = Mockito.mock(CategoryRepository.class);
     private final TransactionRepository transactions = Mockito.mock(TransactionRepository.class);
-    private final CategoryService service = new CategoryService(repository, transactions);
+    private final RecurrenceRepository recurrences = Mockito.mock(RecurrenceRepository.class);
+    private final CategoryService service = new CategoryService(repository, transactions, recurrences);
     private final UUID userId = UUID.randomUUID();
 
     @Test
@@ -119,6 +121,18 @@ class CategoryServiceTest {
 
         verify(transactions).moveCategory(pet, outros);
         verify(repository).delete(pet);
+    }
+
+    @Test
+    @DisplayName("REC-17: categoria excluída manda as séries recorrentes para Outros")
+    void rec17_moveSeriesParaOutros() {
+        var pet = pet();
+        var outros = new Category(null, TransactionType.EXPENSE, "Outros", "#a1a1aa");
+        when(repository.getReferenceById(CategoryService.OTHER_EXPENSE)).thenReturn(outros);
+
+        service.delete(userId, pet.getId());
+
+        verify(recurrences).moveCategory(pet, outros);
     }
 
     @Test

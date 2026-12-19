@@ -2,6 +2,7 @@ package dev.pedro.gastos.categories;
 
 import dev.pedro.gastos.shared.FieldValidationException;
 import dev.pedro.gastos.shared.NotFoundException;
+import dev.pedro.gastos.transactions.RecurrenceRepository;
 import dev.pedro.gastos.transactions.TransactionRepository;
 import dev.pedro.gastos.transactions.TransactionType;
 import java.util.List;
@@ -24,10 +25,13 @@ public class CategoryService {
 
     private final CategoryRepository categories;
     private final TransactionRepository transactions;
+    private final RecurrenceRepository recurrences;
 
-    public CategoryService(CategoryRepository categories, TransactionRepository transactions) {
+    public CategoryService(
+            CategoryRepository categories, TransactionRepository transactions, RecurrenceRepository recurrences) {
         this.categories = categories;
         this.transactions = transactions;
+        this.recurrences = recurrences;
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +67,7 @@ public class CategoryService {
         var fallback = categories.getReferenceById(
                 category.getType() == TransactionType.EXPENSE ? OTHER_EXPENSE : OTHER_INCOME);
         transactions.moveCategory(category, fallback);
+        recurrences.moveCategory(category, fallback);
         categories.delete(category);
     }
 
