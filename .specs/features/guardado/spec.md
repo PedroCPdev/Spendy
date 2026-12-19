@@ -82,14 +82,14 @@ Substitui a reserva única. GUA-01, GUA-02 e GUA-04 passam a valer por caixinha.
 | GUA-11 | `SavingsServiceTest`, `SavingsIT.gua11_*` | Passou (verify full, 19/12/2026) |
 | GUA-12 | `SavingsIT.gua12_*` | Passou (verify full, 19/12/2026) |
 | GUA-13 | `SummaryServiceTest`, `SavingsIT.gua13_*`, `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
-| GUA-14 | `SavingsServiceTest`, `SavingsIT.gua14_*` | Pendente |
-| GUA-15 | `SavingsServiceTest`, `SavingsIT.gua15_*` | Pendente |
-| GUA-16 | `SavingsIT.gua16_*` | Pendente |
-| GUA-17 | `SavingsIT.gua17_*` | Pendente |
-| GUA-18 | `SavingsServiceTest`, `SavingsIT.gua18_*` | Pendente |
-| GUA-19 | `SavingsServiceTest`, `SavingsIT.gua19_*` | Pendente |
-| GUA-20 | `MigrationIT.gua20_*` | Pendente |
-| GUA-21 | `guardado.test.tsx` | Pendente |
-| GUA-22 | `guardado.test.tsx` | Pendente |
-| GUA-23 | `projection.test.ts`, `guardado.test.tsx` | Pendente |
-| GUA-24 | `projection.test.ts`, `guardado.test.tsx` | Pendente |
+| GUA-14 | `SavingsServiceTest`, `SavingsIT.gua14_*` | Passou (verify full, 19/12/2026) |
+| GUA-15 | `SavingsServiceTest`, `SavingsIT.gua15_*` | Passou (verify full, 19/12/2026) |
+| GUA-16 | `SavingsIT.gua16_*` | Passou (verify full, 19/12/2026) |
+| GUA-17 | `SavingsIT.gua17_*` | Passou (verify full, 19/12/2026) |
+| GUA-18 | `SavingsServiceTest`, `SavingsIT.gua18_*` | Passou (verify full, 19/12/2026) |
+| GUA-19 | `SavingsServiceTest`, `SavingsIT.gua19_*` | Passou (verify full, 19/12/2026) |
+| GUA-20 | `MigrationIT.gua20_*` | Passou (verify full, 19/12/2026) |
+| GUA-21 | `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-22 | `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-23 | `projection.test.ts`, `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-24 | `projection.test.ts`, `guardado.test.tsx` | Passou (verify full, 19/12/2026) |

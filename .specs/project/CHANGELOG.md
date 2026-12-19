@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0 · 2026-12-19 · guardado-caixinhas
+
+Várias caixinhas no guardado, cada uma com nome, valor inicial, investimento e saldo próprios. Aporte e resgate escolhem a caixinha. O cartão soma todas e a projeção de 12 meses empilha uma cor por caixinha. Migração V7 converte a reserva atual na primeira caixinha.
+
 ## v0.5.0 · 2026-12-19 · guardado
 
 Aba e menu "Guardado": valor inicial, investimento de renda fixa com taxa estimada para 2027, aportes e resgates com data. O aporte sai do saldo do mês. Cartão com o saldo do mês e seção com 12 meses em lista e gráfico de barras. Migrações V5 e V6.

@@ -7,6 +7,13 @@
 
 ## Decisões Recentes (Últimos 60 dias)
 
+### AD-012: Caixinhas em tabela própria, movimentos ligados à caixinha (2026-12-19)
+
+**Decisão:** `savings_boxes` guarda várias caixinhas por usuário, cada uma com nome opcional, valor inicial, investimento ou taxa e mês de início. `savings_movements.box_id` aponta para a caixinha com `on delete cascade`; `user_id` fica no movimento para o `saved` do resumo somar sem join. A projeção continua no front e soma as caixinhas mês a mês.
+**Razão:** o usuário guarda em mais de um lugar ao mesmo tempo (ex.: R$ 5 mil na Caixinha Turbo e R$ 10 mil na Caixinha Nubank).
+**Trade-off:** `GET/PUT /api/savings` saem; o front antigo quebra no guardado até a Vercel publicar o novo. Excluir caixinha apaga os movimentos dela, e a tela confirma antes.
+**Impacto:** migração V7 converte a reserva de cada usuário na primeira caixinha, aponta os movimentos para ela e apaga `savings`. Quem tinha movimento sem reserva ganha uma Caixinha Nubank com valor 0. Na seção, barras empilhadas por caixinha com legenda.
+
 ### AD-011: Taxas do guardado fixas na API, projeção no front (2026-12-19)
 
 **Decisão:** enum `SavingsOption` guarda nome e taxa anual bruta de cada investimento; `GET /api/savings/options` entrega a lista. O front calcula a projeção mês a mês (`features/savings/projection.ts`).
