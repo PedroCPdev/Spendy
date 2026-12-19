@@ -1,5 +1,6 @@
 package dev.pedro.gastos.summary;
 
+import dev.pedro.gastos.savings.SavingsService;
 import dev.pedro.gastos.summary.MonthlySummary.CategoryShare;
 import dev.pedro.gastos.transactions.RecurrenceService;
 import dev.pedro.gastos.transactions.TransactionRepository;
@@ -23,11 +24,17 @@ public class SummaryService {
     private final UserService users;
     private final TransactionRepository transactions;
     private final RecurrenceService recurrences;
+    private final SavingsService savings;
 
-    public SummaryService(UserService users, TransactionRepository transactions, RecurrenceService recurrences) {
+    public SummaryService(
+            UserService users,
+            TransactionRepository transactions,
+            RecurrenceService recurrences,
+            SavingsService savings) {
         this.users = users;
         this.transactions = transactions;
         this.recurrences = recurrences;
+        this.savings = savings;
     }
 
     /** Gera antes as ocorrências recorrentes que faltam no mês, para que entrem nos totais. */
@@ -40,6 +47,8 @@ public class SummaryService {
         var extraIncome = sum(totals, TransactionType.INCOME);
         var expenses = sum(totals, TransactionType.EXPENSE);
         var totalIncome = salary.add(extraIncome);
+        // Dinheiro que foi para a caixinha (menos o que voltou) não sobra no mês.
+        var saved = savings.savedIn(userId, month);
 
         var byCategory = totals.stream()
                 .filter(t -> t.getType() == TransactionType.EXPENSE)
@@ -54,7 +63,8 @@ public class SummaryService {
                 extraIncome,
                 totalIncome,
                 expenses,
-                totalIncome.subtract(expenses),
+                totalIncome.subtract(expenses).subtract(saved),
+                saved,
                 byCategory);
     }
 

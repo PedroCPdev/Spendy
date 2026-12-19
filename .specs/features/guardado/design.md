@@ -2,15 +2,16 @@
 
 ## API (pacote `dev.pedro.gastos.savings`)
 
-- Migração V5: tabela `savings` (`user_id` PK e FK, `amount`, `monthly_deposit`, `option`, `custom_rate`, `start_month`, `updated_at`). Uma linha por usuário.
+- Migração V5: tabela `savings` (uma linha por usuário). V6 tira `monthly_deposit` e cria `savings_movements` (`DEPOSIT`/`WITHDRAWAL`, valor, data).
 - `SavingsOption` (enum) é a única fonte das taxas: nome, descrição e taxa anual bruta. `CUSTOM` usa `custom_rate`.
-- `GET /api/savings/options` lista as opções. `GET /api/savings` devolve o guardado ou os padrões (GUA-03). `PUT /api/savings` grava e reinicia `start_month` no mês atual (`Clock` de Brasília).
+- `GET /api/savings/options` lista as opções. `GET /api/savings` devolve configuração e movimentos (GUA-03). `PUT /api/savings` grava a configuração; `start_month` só no primeiro salvamento. `POST /api/savings/movements` e `DELETE /api/savings/movements/{id}`.
+- `SummaryService` soma aportes menos resgates do mês em `saved` e desconta do saldo.
 - `option` chega como texto e o service valida: um enum no JSON viraria erro de leitura sem campo.
 
 ## Front (`features/savings/`)
 
 - `api.ts`: `useSavings`, `useSavingsOptions`, `useUpdateSavings` com Zod.
-- `projection.ts`: função pura `project(savings, fromMonth, months)`; o cartão e a seção usam a mesma função.
+- `projection.ts`: função pura `project(savings, fromMonth, months)` com valor inicial e movimentos por mês; o cartão e a seção usam a mesma função.
 - `SavingsForm` na aba "Guardado" do `SidePanel` e no menu "Novo".
 - `SavingsCard` no `SummaryCards` (prop opcional) e `SavingsSection` (lista + barras em SVG, sem biblioteca, igual à rosca).
 

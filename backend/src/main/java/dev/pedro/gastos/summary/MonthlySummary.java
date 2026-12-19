@@ -11,6 +11,8 @@ public record MonthlySummary(
         BigDecimal totalIncome,
         BigDecimal totalExpenses,
         BigDecimal balance,
+        /** Aportes menos resgates do guardado no mês; já descontado de balance. */
+        BigDecimal saved,
         List<CategoryShare> byCategory) {
 
     public record CategoryShare(UUID categoryId, String name, String color, BigDecimal total, BigDecimal percent) {}

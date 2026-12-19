@@ -22,9 +22,6 @@ public class Savings {
 
     private BigDecimal amount;
 
-    @Column(name = "monthly_deposit")
-    private BigDecimal monthlyDeposit;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "investment")
     private SavingsOption option;
@@ -48,21 +45,16 @@ public class Savings {
     /** Valores de quem nunca salvou: nada guardado, Caixinha Nubank, começando no mês atual. */
     static Savings empty(UUID userId, YearMonth month) {
         var savings = new Savings(userId);
-        savings.update(BigDecimal.ZERO, BigDecimal.ZERO, SavingsOption.NUBANK_CAIXINHA, null, month);
+        savings.update(BigDecimal.ZERO, SavingsOption.NUBANK_CAIXINHA, null, month);
         return savings;
     }
 
-    void update(
-            BigDecimal amount,
-            BigDecimal monthlyDeposit,
-            SavingsOption option,
-            BigDecimal customRate,
-            YearMonth startMonth) {
+    /** `month` vira o mês de início só se ainda não houver um. */
+    void update(BigDecimal amount, SavingsOption option, BigDecimal customRate, YearMonth month) {
         this.amount = amount;
-        this.monthlyDeposit = monthlyDeposit;
         this.option = option;
         this.customRate = option == SavingsOption.CUSTOM ? customRate : null;
-        this.startMonth = startMonth.atDay(1);
+        if (this.startMonth == null) this.startMonth = month.atDay(1);
         this.updatedAt = Instant.now();
     }
 
@@ -72,10 +64,6 @@ public class Savings {
 
     public BigDecimal getAmount() {
         return amount;
-    }
-
-    public BigDecimal getMonthlyDeposit() {
-        return monthlyDeposit;
     }
 
     public SavingsOption getOption() {

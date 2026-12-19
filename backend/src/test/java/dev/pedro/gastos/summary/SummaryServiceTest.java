@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+import dev.pedro.gastos.savings.SavingsService;
 import dev.pedro.gastos.transactions.RecurrenceService;
 import dev.pedro.gastos.transactions.TransactionRepository;
 import dev.pedro.gastos.transactions.TransactionRepository.CategoryTotal;
@@ -25,7 +26,8 @@ class SummaryServiceTest {
     private final UserService users = Mockito.mock(UserService.class);
     private final TransactionRepository repository = Mockito.mock(TransactionRepository.class);
     private final RecurrenceService recurrences = Mockito.mock(RecurrenceService.class);
-    private final SummaryService service = new SummaryService(users, repository, recurrences);
+    private final SavingsService savings = Mockito.mock(SavingsService.class);
+    private final SummaryService service = new SummaryService(users, repository, recurrences, savings);
     private final UUID userId = UUID.randomUUID();
 
     @BeforeEach
@@ -33,6 +35,7 @@ class SummaryServiceTest {
         var user = new User("Pedro", "pedro@mail.com", "hash");
         user.setSalary(new BigDecimal("3000.00"));
         when(users.get(userId)).thenReturn(user);
+        when(savings.savedIn(eq(userId), any())).thenReturn(BigDecimal.ZERO);
     }
 
     private void totals(CategoryTotal... totals) {
@@ -117,5 +120,17 @@ class SummaryServiceTest {
         assertThat(summary.totalExpenses()).isEqualByComparingTo("0");
         assertThat(summary.balance()).isEqualByComparingTo("3000.00");
         assertThat(summary.byCategory()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("GUA-13: aportes menos resgates do mês saem do saldo")
+    void gua13_guardadoSaiDoSaldo() {
+        totals(total(TransactionType.EXPENSE, "Comida", "#f97316", "400.00"));
+        when(savings.savedIn(userId, YearMonth.of(2026, 12))).thenReturn(new BigDecimal("500.00"));
+
+        var summary = service.monthly(userId, YearMonth.of(2026, 12));
+
+        assertThat(summary.saved()).isEqualByComparingTo("500");
+        assertThat(summary.balance()).isEqualByComparingTo("2100");
     }
 }

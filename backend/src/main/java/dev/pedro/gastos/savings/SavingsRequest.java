@@ -14,10 +14,6 @@ public record SavingsRequest(
         @Digits(integer = 10, fraction = 2, message = "Use no máximo 2 casas decimais")
         BigDecimal amount,
 
-        @DecimalMin(value = "0.00", message = "O aporte não pode ser negativo")
-        @Digits(integer = 10, fraction = 2, message = "Use no máximo 2 casas decimais")
-        BigDecimal monthlyDeposit,
-
         @NotBlank(message = "Escolha o investimento") String option,
 
         @DecimalMin(value = "0.01", message = "A taxa deve ser maior que zero")

@@ -1,6 +1,7 @@
 package dev.pedro.gastos;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -60,23 +61,22 @@ class SavingsIT {
     }
 
     @Test
-    @DisplayName("GUA-01: guardado salvo volta com taxa e mês de início")
+    @DisplayName("GUA-01: guardado salvo volta com taxa, mês de início e sem movimentos")
     void gua01_salvaELe() throws Exception {
         var token = register();
         mvc.perform(auth(json(put("/api/savings"), """
-                        {"amount":5000.50,"monthlyDeposit":300,"option":"TESOURO_SELIC"}"""), token))
+                        {"amount":2000.50,"option":"TESOURO_SELIC"}"""), token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.annualRate").value(13.50));
         mvc.perform(auth(get("/api/savings"), token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.amount").value(5000.50))
-                .andExpect(jsonPath("$.monthlyDeposit").value(300))
+                .andExpect(jsonPath("$.amount").value(2000.50))
                 .andExpect(jsonPath("$.option").value("TESOURO_SELIC"))
-                .andExpect(jsonPath("$.startMonth").value(thisMonth()));
+                .andExpect(jsonPath("$.startMonth").value(thisMonth()))
+                .andExpect(jsonPath("$.movements", hasSize(0)));
         mvc.perform(auth(json(put("/api/savings"), """
                         {"amount":100,"option":"CUSTOM","customRate":12.5}"""), token))
-                .andExpect(jsonPath("$.annualRate").value(12.5))
-                .andExpect(jsonPath("$.monthlyDeposit").value(0));
+                .andExpect(jsonPath("$.annualRate").value(12.5));
     }
 
     @Test
@@ -87,10 +87,14 @@ class SavingsIT {
                         {"amount":-1,"option":"NUBANK_CAIXINHA"}"""), token))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.amount").value("O valor não pode ser negativo"));
-        mvc.perform(auth(json(put("/api/savings"), """
-                        {"amount":10,"monthlyDeposit":1.234,"option":"NUBANK_CAIXINHA"}"""), token))
+        mvc.perform(auth(json(post("/api/savings/movements"), """
+                        {"type":"DEPOSIT","amount":0,"date":"2026-12-19"}"""), token))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.monthlyDeposit").value("Use no máximo 2 casas decimais"));
+                .andExpect(jsonPath("$.errors.amount").value("O valor deve ser maior que zero"));
+        mvc.perform(auth(json(post("/api/savings/movements"), """
+                        {"type":"DEPOSIT","amount":10}"""), token))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.date").value("Informe a data"));
         mvc.perform(auth(json(put("/api/savings"), """
                         {"amount":10,"option":"BITCOIN"}"""), token))
                 .andExpect(status().isBadRequest())
@@ -139,5 +143,52 @@ class SavingsIT {
                 .andExpect(jsonPath("$[1].annualRate").value(15.30))
                 .andExpect(jsonPath("$[6].id").value("CUSTOM"))
                 .andExpect(jsonPath("$[6].annualRate").doesNotExist());
+    }
+
+    private String addMovement(String token, String type, String amount, String date) throws Exception {
+        var body = mvc.perform(auth(json(post("/api/savings/movements"), """
+                        {"type":"%s","amount":%s,"date":"%s"}""".formatted(type, amount, date)), token))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return JsonPath.read(body, "$.id");
+    }
+
+    @Test
+    @DisplayName("GUA-11: aportes e resgates voltam do mais recente ao mais antigo")
+    void gua11_listaMovimentos() throws Exception {
+        var token = register();
+        addMovement(token, "DEPOSIT", "500", "2026-11-10");
+        addMovement(token, "WITHDRAWAL", "120.50", "2026-12-02");
+        mvc.perform(auth(get("/api/savings"), token))
+                .andExpect(jsonPath("$.movements", hasSize(2)))
+                .andExpect(jsonPath("$.movements[0].type").value("WITHDRAWAL"))
+                .andExpect(jsonPath("$.movements[0].amount").value(120.50))
+                .andExpect(jsonPath("$.movements[1].date").value("2026-11-10"));
+    }
+
+    @Test
+    @DisplayName("GUA-12: movimento excluído some; o de outro usuário responde 404")
+    void gua12_exclui() throws Exception {
+        var token = register();
+        var id = addMovement(token, "DEPOSIT", "500", "2026-12-10");
+        mvc.perform(auth(delete("/api/savings/movements/" + id), register())).andExpect(status().isNotFound());
+        mvc.perform(auth(delete("/api/savings/movements/" + id), token)).andExpect(status().isNoContent());
+        mvc.perform(auth(get("/api/savings"), token)).andExpect(jsonPath("$.movements", hasSize(0)));
+    }
+
+    @Test
+    @DisplayName("GUA-13: resumo traz o guardado do mês e desconta do saldo")
+    void gua13_resumo() throws Exception {
+        var token = register();
+        mvc.perform(auth(json(put("/api/me/salary"), "{\"salary\":3000}"), token))
+                .andExpect(status().isOk());
+        addMovement(token, "DEPOSIT", "500", "2026-12-10");
+        addMovement(token, "WITHDRAWAL", "100", "2026-12-20");
+        addMovement(token, "DEPOSIT", "999", "2027-01-05");
+        mvc.perform(auth(get("/api/summary").param("month", "2026-12"), token))
+                .andExpect(jsonPath("$.saved").value(400))
+                .andExpect(jsonPath("$.balance").value(2600));
     }
 }
