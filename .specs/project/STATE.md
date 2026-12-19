@@ -11,8 +11,8 @@
 
 **Decisão:** enum `SavingsOption` guarda nome e taxa anual bruta de cada investimento; `GET /api/savings/options` entrega a lista. O front calcula a projeção mês a mês (`features/savings/projection.ts`).
 **Razão:** não há API gratuita estável com as taxas das caixinhas; trocar o mês não precisa de ida ao servidor.
-**Trade-off:** taxas envelhecem e precisam de revisão à mão (base: Focus de 14/12/2026, CDI médio 13,30% em 2027). Projeção sem IR. Salvar de novo reinicia a projeção no mês atual.
-**Impacto:** migração V5 com a tabela `savings` (coluna `investment`). Guardado não entra no saldo do mês.
+**Trade-off:** taxas envelhecem e precisam de revisão à mão (base: Focus de 14/12/2026, CDI médio 13,30% em 2027). Projeção sem IR. O mês de início é o do primeiro salvamento.
+**Impacto:** migrações V5 (`savings`, coluna `investment`) e V6 (`savings_movements`). Aporte menos resgate do mês vai em `saved` no resumo e sai do saldo; o futuro da projeção só tem rendimento.
 
 ### AD-010: Recorrentes viram linhas reais geradas sob demanda (2026-12-19)
 

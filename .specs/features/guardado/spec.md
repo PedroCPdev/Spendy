@@ -52,16 +52,16 @@ O usuário guarda dinheiro em caixinhas e títulos de renda fixa. Hoje o Spendy 
 
 | ID | Teste | Status |
 | --- | --- | --- |
-| GUA-01 | `SavingsServiceTest`, `SavingsIT.gua01_*` | Pendente |
-| GUA-02 | `SavingsServiceTest`, `SavingsIT.gua02_*` | Pendente |
-| GUA-03 | `SavingsServiceTest`, `SavingsIT.gua03_*` | Pendente |
-| GUA-04 | `SavingsIT.gua04_*` | Pendente |
-| GUA-05 | `SavingsIT.gua05_*` | Pendente |
-| GUA-06 | `guardado.test.tsx` | Pendente |
-| GUA-07 | `guardado.test.tsx` | Pendente |
-| GUA-08 | `projection.test.ts` | Pendente |
-| GUA-09 | `guardado.test.tsx` | Pendente |
-| GUA-10 | `guardado.test.tsx` | Pendente |
-| GUA-11 | `SavingsServiceTest`, `SavingsIT.gua11_*` | Pendente |
-| GUA-12 | `SavingsIT.gua12_*` | Pendente |
-| GUA-13 | `SummaryServiceTest`, `SavingsIT.gua13_*`, `guardado.test.tsx` | Pendente |
+| GUA-01 | `SavingsServiceTest`, `SavingsIT.gua01_*` | Passou (verify full, 19/12/2026) |
+| GUA-02 | `SavingsServiceTest`, `SavingsIT.gua02_*` | Passou (verify full, 19/12/2026) |
+| GUA-03 | `SavingsServiceTest`, `SavingsIT.gua03_*` | Passou (verify full, 19/12/2026) |
+| GUA-04 | `SavingsIT.gua04_*` | Passou (verify full, 19/12/2026) |
+| GUA-05 | `SavingsIT.gua05_*` | Passou (verify full, 19/12/2026) |
+| GUA-06 | `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-07 | `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-08 | `projection.test.ts` | Passou (verify full, 19/12/2026) |
+| GUA-09 | `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-10 | `guardado.test.tsx` | Passou (verify full, 19/12/2026) |
+| GUA-11 | `SavingsServiceTest`, `SavingsIT.gua11_*` | Passou (verify full, 19/12/2026) |
+| GUA-12 | `SavingsIT.gua12_*` | Passou (verify full, 19/12/2026) |
+| GUA-13 | `SummaryServiceTest`, `SavingsIT.gua13_*`, `guardado.test.tsx` | Passou (verify full, 19/12/2026) |

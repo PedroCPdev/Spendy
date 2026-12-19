@@ -2,7 +2,7 @@
 
 ## v0.5.0 · 2026-12-19 · guardado
 
-Aba e menu "Guardado": valor guardado, aporte mensal e investimento de renda fixa com taxa estimada para 2027. Cartão com o saldo projetado do mês e seção com 12 meses em lista e gráfico de barras. Migração V5.
+Aba e menu "Guardado": valor inicial, investimento de renda fixa com taxa estimada para 2027, aportes e resgates com data. O aporte sai do saldo do mês. Cartão com o saldo do mês e seção com 12 meses em lista e gráfico de barras. Migrações V5 e V6.
 
 ## v0.4.0 · 2026-12-19 · recorrentes
 
