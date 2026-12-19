@@ -1,9 +1,12 @@
 import { formatMoney } from '../../lib/money'
 import type { MonthlySummary } from './api'
 
-export function SummaryCards({ summary }: { summary: MonthlySummary }) {
+type Card = { label: string; value: number; tone: string; hint?: string; wide?: boolean }
+
+/** `saved`: saldo projetado do guardado no mês; fica de fora do saldo, que é só entrada menos gasto. */
+export function SummaryCards({ summary, saved }: { summary: MonthlySummary; saved?: number }) {
   const negative = summary.balance < 0
-  const cards = [
+  const cards: Card[] = [
     { label: 'Salário', value: summary.salary, tone: 'text-slate-900' },
     {
       label: 'Total de entradas',
@@ -23,13 +26,23 @@ export function SummaryCards({ summary }: { summary: MonthlySummary }) {
       hint: negative ? 'Saldo negativo' : 'Sobra do mês',
     },
   ]
+  if (saved !== undefined)
+    cards.push({
+      label: 'Guardado',
+      value: saved,
+      tone: 'text-teal-600 dark:text-teal-400',
+      hint: 'Projeção com rendimento',
+      wide: true,
+    })
 
   return (
-    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl
+      className={`grid grid-cols-2 gap-3 ${cards.length > 4 ? 'sm:grid-cols-3 2xl:grid-cols-5' : 'lg:grid-cols-4'}`}
+    >
       {cards.map((c) => (
         <div
           key={c.label}
-          className={`min-w-0 rounded-xl border bg-card p-3 sm:p-4 ${
+          className={`min-w-0 rounded-xl border bg-card p-3 sm:p-4 ${c.wide ? 'col-span-2 sm:col-span-1' : ''} ${
             c.label === 'Saldo' && negative ? 'border-rose-200 bg-rose-50' : 'border-slate-200'
           }`}
         >

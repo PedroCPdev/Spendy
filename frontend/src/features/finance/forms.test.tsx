@@ -122,7 +122,7 @@ describe('formulários do menu lateral', () => {
     ).toBeInTheDocument()
   })
 
-  it('TRX-07: dropdown "Novo" oferece Gasto, Entrada, Salário e Categoria e abre o formulário', async () => {
+  it('TRX-07: dropdown "Novo" oferece Gasto, Entrada, Salário, Guardado e Categoria e abre o formulário', async () => {
     renderApp()
     await userEvent.click(await screen.findByRole('button', { name: /Novo/ }))
     const menu = screen.getByRole('menu')
@@ -134,6 +134,7 @@ describe('formulários do menu lateral', () => {
       expect.stringContaining('Gasto'),
       expect.stringContaining('Entrada'),
       expect.stringContaining('Salário'),
+      expect.stringContaining('Guardado'),
       expect.stringContaining('Categoria'),
     ])
 

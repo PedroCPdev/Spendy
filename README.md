@@ -12,13 +12,14 @@ Controle de gastos do mês. Você informa o salário e lança gastos e entradas 
 | --- | --- |
 | Conta | Cadastro e login com e-mail e senha. Cada usuário só vê os próprios dados. |
 | Salário | Valor fixo do mês, somado às entradas extras no total de entradas. |
-| Painel | Cartões de salário, total de entradas (com o valor das extras), total gasto e saldo. Setas ao lado do mês trocam o mês exibido. |
+| Painel | Cartões de salário, total de entradas (com o valor das extras), total gasto, saldo e guardado. Setas ao lado do mês trocam o mês exibido. |
 | Gastos por categoria | Gráfico de rosca com o total no centro. Passar o mouse numa fatia mostra categoria, valor e porcentagem. Ao lado, uma barra por categoria com cor, valor e porcentagem, da maior para a menor. |
 | Calendário de gastos | Mês em semanas completas de domingo a sábado. Cada dia fica mais azul quanto mais você gastou, com legenda de "Menos" a "Mais". Passar o mouse ou tocar num dia mostra quantos lançamentos ele teve. |
 | Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia da semana como subtítulo. Cada item tem botão de editar (abre uma caixa sobre o painel) e de excluir. |
 | Recorrentes | A caixa "Repetir todo mês" faz o gasto ou a entrada aparecer de novo nos meses seguintes, no mesmo dia (dia 31 cai no último dia dos meses curtos). A lista marca esses lançamentos com o selo "Recorrente". Editar com a caixa marcada muda este mês e os próximos; desmarcar para a repetição. Ao excluir, você escolhe "Só este mês" ou "Este e os próximos". |
+| Guardado | Valor guardado, aporte mensal opcional e onde o dinheiro rende: Caixinha Nubank, Caixinha Turbo Nubank, Tesouro Selic, CDB 110% do CDI, LCI/LCA 90% do CDI, Poupança ou outra taxa digitada. Taxas brutas estimadas para 2027 (Focus de 14/12/2026). O cartão "Guardado" mostra o saldo projetado do mês exibido; abaixo dos cartões, 12 meses com rendimento e saldo em lista e em gráfico de barras. Não entra no saldo do mês. |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
-| Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
+| Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário, Guardado e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
 | Modo escuro | Botão de lua/sol no topo do painel e na tela de login. A escolha fica salva no aparelho. Sem escolha, segue o tema do sistema. |
 | Celular | Telas a partir de 320px sem rolagem lateral. No celular, "Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
 | Segurança | Senhas com BCrypt e token JWT de 7 dias. "Sair" invalida o token em todos os aparelhos. Limite de 5 senhas erradas por minuto e 5 cadastros por hora por IP. Cadastro só para e-mails liberados (fechado se a lista estiver vazia). Content-Security-Policy no front liberando só a API. |
@@ -58,6 +59,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 19/12/2026 | Dinheiro guardado: aba e menu "Guardado", escolha do investimento de renda fixa, cartão com o saldo projetado e projeção de 12 meses em lista e gráfico de barras. |
 | 19/12/2026 | Lançamentos recorrentes: "Repetir todo mês" no formulário, selo "Recorrente" na lista e exclusão de só um mês ou deste em diante. |
 | 18/12/2026 | Modo escuro com botão de lua/sol no painel e no login, salvo no aparelho e seguindo o sistema por padrão. |
 | 18/12/2026 | Segurança: "Sair" revoga o token, cadastro fechado sem `ALLOWED_EMAILS`, limite de cadastros por IP e CSP só com a API. |

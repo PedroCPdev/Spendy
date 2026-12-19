@@ -63,11 +63,40 @@ export const transactions = [
   },
 ]
 
+export const savingsOptions = [
+  { id: 'NUBANK_CAIXINHA', label: 'Caixinha Nubank', description: '100% do CDI', annualRate: 13.3 },
+  {
+    id: 'NUBANK_TURBO',
+    label: 'Caixinha Turbo Nubank',
+    description: '115% do CDI, até R$ 5 mil',
+    annualRate: 15.3,
+  },
+  {
+    id: 'TESOURO_SELIC',
+    label: 'Tesouro Selic',
+    description: 'Selic + 0,10% ao ano',
+    annualRate: 13.5,
+  },
+  { id: 'CUSTOM', label: 'Outro', description: 'Taxa digitada por você', annualRate: null },
+]
+
+/** Padrão: nada guardado, como a API responde para quem nunca salvou. */
+export const savings = {
+  amount: 0,
+  monthlyDeposit: 0,
+  option: 'NUBANK_CAIXINHA',
+  customRate: null,
+  annualRate: 13.3,
+  startMonth: '2026-12',
+}
+
 export const defaultHandlers = [
   http.get(`${API}/api/me`, () => HttpResponse.json(user)),
   http.get(`${API}/api/categories`, () => HttpResponse.json(categories)),
   http.get(`${API}/api/summary`, () => HttpResponse.json(summary)),
   http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
+  http.get(`${API}/api/savings`, () => HttpResponse.json(savings)),
+  http.get(`${API}/api/savings/options`, () => HttpResponse.json(savingsOptions)),
   http.post(`${API}/api/me/logout`, () => new HttpResponse(null, { status: 204 })),
 ]
 
