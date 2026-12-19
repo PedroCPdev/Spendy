@@ -32,6 +32,11 @@
 **edicao** - COMPLETE
 
 - Editar lançamento, editar e excluir categoria, criar categoria em caixa
+
+**recorrentes** - COMPLETE
+
+- Gasto ou entrada que se repete todo mês, com selo na lista
+
 **graficos-historicos** - PLANNED
 
 ---

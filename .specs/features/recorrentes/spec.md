@@ -72,20 +72,22 @@ Contas fixas (aluguel, internet, assinaturas) e entradas fixas (mesada, aluguel 
 
 | ID | História | Tarefa | Implementação | Teste | Evidência | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| REC-01 | Repetir | T2 | | | | Pendente |
-| REC-02 | Repetir | T2 | | | | Pendente |
-| REC-03 | Repetir | T2 | | | | Pendente |
-| REC-04 | Repetir | T2 | | | | Pendente |
-| REC-05 | Repetir | T2 | | | | Pendente |
-| REC-16 | Repetir | T2 | | | | Pendente |
-| REC-06 | Editar | T2 | | | | Pendente |
-| REC-07 | Editar | T2 | | | | Pendente |
-| REC-08 | Editar | T2 | | | | Pendente |
-| REC-09 | Editar | T2 | | | | Pendente |
-| REC-10 | Editar | T2 | | | | Pendente |
-| REC-11 | Editar | T2 | | | | Pendente |
-| REC-15 | Editar | T2 | | | | Pendente |
-| REC-17 | Editar | T2 | | | | Pendente |
-| REC-12 | Painel | T4 | | | | Pendente |
-| REC-13 | Painel | T4 | | | | Pendente |
-| REC-14 | Painel | T4 | | | | Pendente |
+| REC-01 | Repetir | T2 | RecurrenceService.start, TransactionService.create | RecurrenceServiceTest › rec01_*, TransactionServiceTest › rec01_* (2), RecurrenceIT › rec01_* | evidencias/verify-full.txt | Verificado |
+| REC-02 | Repetir | T2 | RecurrenceService.materialize, TransactionService.list | RecurrenceServiceTest › rec02_*, TransactionServiceTest › rec02_*, RecurrenceIT › rec02_* | evidencias/verify-full.txt | Verificado |
+| REC-03 | Repetir | T2 | Recurrence.dateIn | RecurrenceServiceTest › rec03_*, RecurrenceIT › rec03_* | evidencias/verify-full.txt | Verificado |
+| REC-04 | Repetir | T2 | SummaryService.monthly | SummaryServiceTest › rec04_*, RecurrenceIT › rec04_* | evidencias/verify-full.txt | Verificado |
+| REC-05 | Repetir | T2 | RecurrenceRepository.lockPending, V4 índice único | RecurrenceServiceTest › rec05_*, RecurrenceIT › rec05_* | evidencias/verify-full.txt | Verificado |
+| REC-16 | Repetir | T2 | RecurrenceService.MONTHS_AHEAD, ClockConfig | RecurrenceServiceTest › rec16_*, RecurrenceIT › rec16_* | evidencias/verify-full.txt | Verificado |
+| REC-06 | Editar | T2 | RecurrenceService.applyFrom | RecurrenceServiceTest › rec06_*, TransactionServiceTest › rec06_*, RecurrenceIT › rec06_* | evidencias/verify-full.txt | Verificado |
+| REC-07 | Editar | T2 | RecurrenceService.endAt | RecurrenceServiceTest › rec07_*, TransactionServiceTest › rec07_*, RecurrenceIT › rec07_* | evidencias/verify-full.txt | Verificado |
+| REC-08 | Editar | T2 | TransactionService.update | TransactionServiceTest › rec08_*, RecurrenceIT › rec08_* | evidencias/verify-full.txt | Verificado |
+| REC-09 | Editar | T2 | TransactionService.delete, DeleteScope | TransactionServiceTest › rec09_*, RecurrenceIT › rec09_* | evidencias/verify-full.txt | Verificado |
+| REC-10 | Editar | T2 | TransactionService.delete, RecurrenceService.endAt | TransactionServiceTest › rec10_*, RecurrenceIT › rec10_* | evidencias/verify-full.txt | Verificado |
+| REC-11 | Editar | T2 | TransactionService.owned, lockPending por user_id | TransactionServiceTest › rec11_*, RecurrenceIT › rec11_* | evidencias/verify-full.txt | Verificado |
+| REC-15 | Editar | T2 | TransactionService.update | TransactionServiceTest › rec15_*, RecurrenceIT › rec15_* | evidencias/verify-full.txt | Verificado |
+| REC-17 | Editar | T2 | CategoryService.delete, RecurrenceRepository.moveCategory | CategoryServiceTest › rec17_*, RecurrenceIT › rec17_* | evidencias/verify-full.txt | Verificado |
+| REC-12 | Painel | T4 | TransactionList.tsx | recorrentes.test › REC-12 | evidencias/verify-full.txt | Verificado |
+| REC-13 | Painel | T4 | TransactionForm.tsx, api.ts | recorrentes.test › REC-13 (3), editing.test › TRX-08 | evidencias/verify-full.txt | Verificado |
+| REC-14 | Painel | T4 | TransactionList.tsx, api.ts useDeleteTransaction | recorrentes.test › REC-14 (3) | evidencias/verify-full.txt | Verificado |
+
+**Cobertura:** 17 de 17 Verificados. API com unitário + integração; front com componente (MSW). Conferido no navegador contra a API local: selo, geração em janeiro, dia 31 → 28 de fevereiro e caixa de exclusão.

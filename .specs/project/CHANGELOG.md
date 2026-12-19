@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0 · 2026-12-19 · recorrentes
+
+"Repetir todo mês" em gastos e entradas. As ocorrências aparecem nos meses seguintes e entram no resumo. Selo "Recorrente" na lista, edição deste mês em diante e exclusão de só um mês ou deste em diante. Migração V4.
+
 ## v0.3.4 · 2026-12-18 · quick 006-endurecer-seguranca
 
 Cadastro fechado sem `ALLOWED_EMAILS`, limite de 5 cadastros por IP por hora, "Sair" invalida o token em todos os aparelhos, CSP só com a API do Spendy e Postgres local preso a `127.0.0.1`. Todos precisam entrar de novo após o deploy.

@@ -1,11 +1,18 @@
 # Estado
 
-**Última Atualização:** 2026-12-18
+**Última Atualização:** 2026-12-19
 **Trabalho Atual:** nenhum
 
 ---
 
 ## Decisões Recentes (Últimos 60 dias)
+
+### AD-010: Recorrentes viram linhas reais geradas sob demanda (2026-12-19)
+
+**Decisão:** série em `recurrences`; ao consultar um mês (lista ou resumo), a API cria as ocorrências que faltam em `transactions`, até 24 meses à frente. `generated_through` marca o último mês gerado; `SELECT ... FOR UPDATE` evita duplicar com lista e resumo simultâneos.
+**Razão:** resumo, gráfico e calendário já somam `transactions` sem mudança. Editar ou excluir um mês é uma linha comum. O Render free dorme, então job agendado não é confiável.
+**Trade-off:** consultar mês tem escrita (as transações deixaram de ser `readOnly`). Encerrar apaga a série e tira o selo também dos meses passados. Ocorrência recorrente não muda de mês.
+**Impacto:** migração V4. `DELETE /api/transactions/{id}?scope=ONE|FOLLOWING`. Excluir categoria move também as séries (AD-007).
 
 ### AD-001: API Java no Render, front na Vercel (2026-12-17)
 
