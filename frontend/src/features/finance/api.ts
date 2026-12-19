@@ -38,6 +38,8 @@ const summarySchema = z.object({
   totalIncome: z.number(),
   totalExpenses: z.number(),
   balance: z.number(),
+  // Aportes menos resgates do guardado no mês, já fora do saldo. Padrão 0 para a API antiga.
+  saved: z.number().default(0),
   byCategory: z.array(
     z.object({
       categoryId: z.string(),

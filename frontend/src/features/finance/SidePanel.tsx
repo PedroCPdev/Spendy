@@ -1,4 +1,4 @@
-import { SavingsForm } from '../savings/SavingsForm'
+import { SavingsPanel } from '../savings/SavingsPanel'
 import { CategoryManager } from './CategoryManager'
 import { SalaryForm } from './SalaryForm'
 import { TransactionForm } from './TransactionForm'
@@ -42,7 +42,7 @@ export function SidePanel({ tab, onTab }: { tab: PanelTab; onTab: (tab: PanelTab
         {tab === 'SALARY' ? (
           <SalaryForm />
         ) : tab === 'SAVINGS' ? (
-          <SavingsForm />
+          <SavingsPanel />
         ) : tab === 'CATEGORY' ? (
           <CategoryManager />
         ) : (

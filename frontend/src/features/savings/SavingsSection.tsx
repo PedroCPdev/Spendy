@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { formatMoney } from '../../lib/money'
 import { formatRate } from './api'
 import type { Savings, SavingsOption } from './api'
-import { project } from './projection'
+import { firstMonth, project } from './projection'
 import type { ProjectedMonth } from './projection'
 
 /** "2027-01" → "jan/27". */
@@ -88,7 +88,7 @@ export function SavingsSection({
   options: SavingsOption[] | undefined
   month: string
 }) {
-  const empty = savings.amount === 0 && savings.monthlyDeposit === 0
+  const empty = firstMonth(savings) === null
   const label = options?.find((o) => o.id === savings.option)?.label ?? 'Taxa própria'
   const rows = empty ? [] : project(savings, month, 12)
 
@@ -99,15 +99,13 @@ export function SavingsSection({
       </h2>
       {empty ? (
         <p className="mt-4 text-sm text-slate-500">
-          Informe quanto você tem guardado em Novo › Guardado.
+          Informe quanto você tem guardado ou registre um aporte em Novo › Guardado.
         </p>
       ) : (
         <>
           <p className="mt-1 text-xs text-slate-500">
             {label}
             {savings.annualRate !== null && ` · ${formatRate(savings.annualRate)}`}
-            {savings.monthlyDeposit > 0 &&
-              ` · aporte de ${formatMoney(savings.monthlyDeposit)}/mês`}
             {' · valores brutos'}
           </p>
           <div className="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[3fr_2fr]">
@@ -116,6 +114,7 @@ export function SavingsSection({
               <thead>
                 <tr className="text-left text-xs text-slate-500">
                   <th className="pb-2 font-medium">Mês</th>
+                  <th className="pb-2 text-right font-medium">Movimentado</th>
                   <th className="pb-2 text-right font-medium">Rendimento</th>
                   <th className="pb-2 text-right font-medium">Saldo</th>
                 </tr>
@@ -128,6 +127,11 @@ export function SavingsSection({
                     className={`border-t border-slate-100 ${row.month === month ? 'font-semibold text-slate-900' : 'text-slate-600'}`}
                   >
                     <td className="py-1.5">{shortMonth(row.month)}</td>
+                    <td className="py-1.5 text-right">
+                      {row.moved === 0
+                        ? '–'
+                        : `${row.moved > 0 ? '+' : '−'}${formatMoney(Math.abs(row.moved))}`}
+                    </td>
                     <td className="py-1.5 text-right text-emerald-600 dark:text-emerald-400">
                       +{formatMoney(row.interest)}
                     </td>

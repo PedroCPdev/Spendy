@@ -11,12 +11,6 @@ import type { SavingsOptionId } from './api'
 const schema = z
   .object({
     amount: amountField({ allowZero: true, label: 'o valor guardado' }),
-    monthlyDeposit: z
-      .string()
-      .refine(
-        (raw) => !raw.trim() || parseAmount(raw) !== null,
-        'Informe o aporte com até 2 casas',
-      ),
     option: z.string().min(1, 'Escolha o investimento'),
     customRate: z.string(),
   })
@@ -48,14 +42,13 @@ export function SavingsForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: '', monthlyDeposit: '', option: '', customRate: '' },
+    defaultValues: { amount: '', option: '', customRate: '' },
   })
 
   useEffect(() => {
     if (!savings.data) return
     reset({
       amount: String(savings.data.amount).replace('.', ','),
-      monthlyDeposit: toText(savings.data.monthlyDeposit),
       option: savings.data.option,
       customRate: toText(savings.data.customRate),
     })
@@ -69,16 +62,13 @@ export function SavingsForm() {
     try {
       await update.mutateAsync({
         amount: parseAmount(values.amount) ?? 0,
-        monthlyDeposit: parseAmount(values.monthlyDeposit) ?? 0,
         option: values.option as SavingsOptionId,
         customRate: custom ? parseAmount(values.customRate) : null,
       })
       setSaved(true)
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
-      const field = (['amount', 'monthlyDeposit', 'option', 'customRate'] as const).find(
-        (f) => error.fieldErrors[f],
-      )
+      const field = (['amount', 'option', 'customRate'] as const).find((f) => error.fieldErrors[f])
       setError(field ?? 'amount', {
         message: field ? error.fieldErrors[field] : error.message,
       })
@@ -86,31 +76,20 @@ export function SavingsForm() {
   })
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Dinheiro guardado" className="space-y-4">
-      <p className="text-sm text-slate-500">
-        Quanto você tem guardado hoje e onde está rendendo. A projeção começa neste mês.
-      </p>
-      <Field label="Valor guardado (R$)" htmlFor="savings-amount" error={errors.amount?.message}>
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      aria-label="Configuração do guardado"
+      className="space-y-4"
+    >
+      <h3 className="text-sm font-semibold text-slate-900">Onde rende</h3>
+      <Field label="Já tinha guardado (R$)" htmlFor="savings-amount" error={errors.amount?.message}>
         <input
           id="savings-amount"
           inputMode="decimal"
           className={inputClass}
           aria-invalid={!!errors.amount}
           {...register('amount')}
-        />
-      </Field>
-      <Field
-        label="Aporte mensal (R$, opcional)"
-        htmlFor="savings-deposit"
-        error={errors.monthlyDeposit?.message}
-      >
-        <input
-          id="savings-deposit"
-          inputMode="decimal"
-          placeholder="0,00"
-          className={inputClass}
-          aria-invalid={!!errors.monthlyDeposit}
-          {...register('monthlyDeposit')}
         />
       </Field>
       <Field label="Investimento" htmlFor="savings-option" error={errors.option?.message}>
@@ -147,11 +126,11 @@ export function SavingsForm() {
       </p>
       {saved && (
         <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-          Guardado atualizado.
+          Configuração salva.
         </p>
       )}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? 'Salvando...' : 'Salvar guardado'}
+        {isSubmitting ? 'Salvando...' : 'Salvar configuração'}
       </Button>
     </form>
   )

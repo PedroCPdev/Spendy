@@ -83,11 +83,11 @@ export const savingsOptions = [
 /** Padrão: nada guardado, como a API responde para quem nunca salvou. */
 export const savings = {
   amount: 0,
-  monthlyDeposit: 0,
   option: 'NUBANK_CAIXINHA',
   customRate: null,
   annualRate: 13.3,
   startMonth: '2026-12',
+  movements: [] as { id: string; type: 'DEPOSIT' | 'WITHDRAWAL'; amount: number; date: string }[],
 }
 
 export const defaultHandlers = [

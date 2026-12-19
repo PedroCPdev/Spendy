@@ -3,7 +3,7 @@ import type { MonthlySummary } from './api'
 
 type Card = { label: string; value: number; tone: string; hint?: string; wide?: boolean }
 
-/** `saved`: saldo projetado do guardado no mês; fica de fora do saldo, que é só entrada menos gasto. */
+/** `saved`: saldo projetado do guardado no fim do mês. O líquido movimentado no mês vem em `summary.saved`. */
 export function SummaryCards({ summary, saved }: { summary: MonthlySummary; saved?: number }) {
   const negative = summary.balance < 0
   const cards: Card[] = [
@@ -23,7 +23,11 @@ export function SummaryCards({ summary, saved }: { summary: MonthlySummary; save
       label: 'Saldo',
       value: summary.balance,
       tone: negative ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400',
-      hint: negative ? 'Saldo negativo' : 'Sobra do mês',
+      hint: negative
+        ? 'Saldo negativo'
+        : summary.saved > 0
+          ? `Sobra depois de guardar ${formatMoney(summary.saved)}`
+          : 'Sobra do mês',
     },
   ]
   if (saved !== undefined)
@@ -31,7 +35,10 @@ export function SummaryCards({ summary, saved }: { summary: MonthlySummary; save
       label: 'Guardado',
       value: saved,
       tone: 'text-teal-600 dark:text-teal-400',
-      hint: 'Projeção com rendimento',
+      hint:
+        summary.saved === 0
+          ? 'Com rendimento'
+          : `${summary.saved > 0 ? '+' : '−'}${formatMoney(Math.abs(summary.saved))} neste mês`,
       wide: true,
     })
 

@@ -12,13 +12,20 @@ const optionId = z.enum([
   'CUSTOM',
 ])
 
+const movementSchema = z.object({
+  id: z.string(),
+  type: z.enum(['DEPOSIT', 'WITHDRAWAL']),
+  amount: z.number(),
+  date: z.string(),
+})
+
 const savingsSchema = z.object({
   amount: z.number(),
-  monthlyDeposit: z.number(),
   option: optionId,
   customRate: z.number().nullable(),
   annualRate: z.number().nullable(),
   startMonth: z.string(),
+  movements: z.array(movementSchema),
 })
 
 const optionSchema = z.object({
@@ -30,11 +37,12 @@ const optionSchema = z.object({
 
 export type SavingsOptionId = z.infer<typeof optionId>
 export type Savings = z.infer<typeof savingsSchema>
+export type Movement = z.infer<typeof movementSchema>
+export type NewMovement = Omit<Movement, 'id'>
 export type SavingsOption = z.infer<typeof optionSchema>
 
 export type SavingsInput = {
   amount: number
-  monthlyDeposit: number
   option: SavingsOptionId
   customRate: number | null
 }
@@ -66,6 +74,32 @@ export function useUpdateSavings() {
     mutationFn: (input: SavingsInput) =>
       http('/api/savings', { method: 'PUT', body: input, schema: savingsSchema }),
     onSuccess: (saved) => queryClient.setQueryData(keys.savings, saved),
+  })
+}
+
+/** Movimento muda o guardado e o saldo do mês: invalida os dois. */
+function useInvalidateMovements() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all(
+      [keys.savings, ['summary']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    )
+}
+
+export function useAddMovement() {
+  const invalidate = useInvalidateMovements()
+  return useMutation({
+    mutationFn: (input: NewMovement) =>
+      http('/api/savings/movements', { method: 'POST', body: input, schema: movementSchema }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteMovement() {
+  const invalidate = useInvalidateMovements()
+  return useMutation({
+    mutationFn: (id: string) => http(`/api/savings/movements/${id}`, { method: 'DELETE' }),
+    onSuccess: invalidate,
   })
 }
 

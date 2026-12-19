@@ -17,7 +17,7 @@ Controle de gastos do mês. Você informa o salário e lança gastos e entradas 
 | Calendário de gastos | Mês em semanas completas de domingo a sábado. Cada dia fica mais azul quanto mais você gastou, com legenda de "Menos" a "Mais". Passar o mouse ou tocar num dia mostra quantos lançamentos ele teve. |
 | Lançamentos | Gasto ou entrada com descrição, valor, data e categoria. Lista do mês do mais recente ao mais antigo, agrupada por dia com o dia da semana como subtítulo. Cada item tem botão de editar (abre uma caixa sobre o painel) e de excluir. |
 | Recorrentes | A caixa "Repetir todo mês" faz o gasto ou a entrada aparecer de novo nos meses seguintes, no mesmo dia (dia 31 cai no último dia dos meses curtos). A lista marca esses lançamentos com o selo "Recorrente". Editar com a caixa marcada muda este mês e os próximos; desmarcar para a repetição. Ao excluir, você escolhe "Só este mês" ou "Este e os próximos". |
-| Guardado | Valor guardado, aporte mensal opcional e onde o dinheiro rende: Caixinha Nubank, Caixinha Turbo Nubank, Tesouro Selic, CDB 110% do CDI, LCI/LCA 90% do CDI, Poupança ou outra taxa digitada. Taxas brutas estimadas para 2027 (Focus de 14/12/2026). O cartão "Guardado" mostra o saldo projetado do mês exibido; abaixo dos cartões, 12 meses com rendimento e saldo em lista e em gráfico de barras. Não entra no saldo do mês. |
+| Guardado | Quanto você já tinha guardado e onde rende: Caixinha Nubank, Caixinha Turbo Nubank, Tesouro Selic, CDB 110% do CDI, LCI/LCA 90% do CDI, Poupança ou outra taxa digitada. Taxas brutas estimadas para 2027 (Focus de 14/12/2026). Aportes e resgates com valor e data: o aporte sai do saldo do mês e o resgate volta para ele. O cartão "Guardado" mostra o saldo no fim do mês exibido e quanto entrou no mês; abaixo dos cartões, 12 meses com movimentado, rendimento e saldo em lista e em gráfico de barras. |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário, Guardado e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
 | Modo escuro | Botão de lua/sol no topo do painel e na tela de login. A escolha fica salva no aparelho. Sem escolha, segue o tema do sistema. |
@@ -59,7 +59,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
-| 19/12/2026 | Dinheiro guardado: aba e menu "Guardado", escolha do investimento de renda fixa, cartão com o saldo projetado e projeção de 12 meses em lista e gráfico de barras. |
+| 19/12/2026 | Dinheiro guardado: aba e menu "Guardado", aportes e resgates que saem e voltam para o saldo do mês, escolha do investimento de renda fixa, cartão com o saldo do mês e projeção de 12 meses em lista e gráfico de barras. |
 | 19/12/2026 | Lançamentos recorrentes: "Repetir todo mês" no formulário, selo "Recorrente" na lista e exclusão de só um mês ou deste em diante. |
 | 18/12/2026 | Modo escuro com botão de lua/sol no painel e no login, salvo no aparelho e seguindo o sistema por padrão. |
 | 18/12/2026 | Segurança: "Sair" revoga o token, cadastro fechado sem `ALLOWED_EMAILS`, limite de cadastros por IP e CSP só com a API. |

@@ -1,15 +1,22 @@
 import { shiftMonth } from '../../lib/money'
 
 export type SavingsPlan = {
+  /** Valor que já estava guardado no mês de início. */
   amount: number
-  monthlyDeposit: number
   /** Percentual ao ano; nulo conta como zero. */
   annualRate: number | null
-  /** YYYY-MM em que o valor foi informado. */
+  /** YYYY-MM do primeiro salvamento. */
   startMonth: string
+  movements: { type: 'DEPOSIT' | 'WITHDRAWAL'; amount: number; date: string }[]
 }
 
-export type ProjectedMonth = { month: string; interest: number; balance: number }
+export type ProjectedMonth = {
+  month: string
+  /** Valor inicial (no mês de início) mais aportes menos resgates do mês. */
+  moved: number
+  interest: number
+  balance: number
+}
 
 /** Taxa mensal equivalente: (1 + anual)^(1/12) − 1. */
 export function monthlyRate(annualRate: number | null): number {
@@ -23,29 +30,44 @@ export function monthsBetween(from: string, to: string): number {
   return (ty - fy) * 12 + (tm - fm)
 }
 
-/** Saldo no mês: no início é o valor guardado; depois, saldo anterior com rendimento mais o aporte. */
-export function balanceAt(plan: SavingsPlan, month: string): number {
-  const rate = monthlyRate(plan.annualRate)
-  let balance = plan.amount
-  for (let i = 0; i < monthsBetween(plan.startMonth, month); i++) {
-    balance = balance * (1 + rate) + plan.monthlyDeposit
-  }
-  return balance
+/** Entrada de cada mês: valor inicial no mês de início, aportes somam e resgates subtraem. */
+function movedByMonth(plan: SavingsPlan): Map<string, number> {
+  const moved = new Map<string, number>()
+  const add = (month: string, value: number) => moved.set(month, (moved.get(month) ?? 0) + value)
+  if (plan.amount > 0) add(plan.startMonth, plan.amount)
+  for (const m of plan.movements)
+    add(m.date.slice(0, 7), m.type === 'DEPOSIT' ? m.amount : -m.amount)
+  return moved
 }
 
-/** `count` meses a partir de `from`, ou do início se `from` for antes dele. */
+/** Primeiro mês com dinheiro (início com valor ou movimento); nulo se não houver nenhum. */
+export function firstMonth(plan: SavingsPlan): string | null {
+  const months = [...movedByMonth(plan).keys()].sort()
+  return months[0] ?? null
+}
+
+/** Saldo mês a mês: saldo anterior com rendimento mais o movimentado no mês. */
 export function project(plan: SavingsPlan, from: string, count: number): ProjectedMonth[] {
-  const first = monthsBetween(plan.startMonth, from) > 0 ? from : plan.startMonth
+  const first = firstMonth(plan)
+  if (!first) return []
+  const moved = movedByMonth(plan)
   const rate = monthlyRate(plan.annualRate)
-  let balance = balanceAt(plan, first)
-  return Array.from({ length: count }, (_, i) => {
+  const start = monthsBetween(first, from) > 0 ? from : first
+  const rows: ProjectedMonth[] = []
+  let balance = 0
+  for (let i = 0; rows.length < count; i++) {
     const month = shiftMonth(first, i)
-    if (i === 0) {
-      const previous = month === plan.startMonth ? null : balanceAt(plan, shiftMonth(month, -1))
-      return { month, interest: previous === null ? 0 : previous * rate, balance }
-    }
     const interest = balance * rate
-    balance = balance + interest + plan.monthlyDeposit
-    return { month, interest, balance }
-  })
+    const inMonth = moved.get(month) ?? 0
+    balance = balance + interest + inMonth
+    if (monthsBetween(start, month) >= 0) rows.push({ month, moved: inMonth, interest, balance })
+  }
+  return rows
+}
+
+/** Saldo no fim do mês; 0 antes do primeiro mês com dinheiro. */
+export function balanceAt(plan: SavingsPlan, month: string): number {
+  const first = firstMonth(plan)
+  if (!first || monthsBetween(first, month) < 0) return 0
+  return project(plan, month, 1)[0].balance
 }
