@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0 · 2026-12-19 · guardado
+
+Aba e menu "Guardado": valor guardado, aporte mensal e investimento de renda fixa com taxa estimada para 2027. Cartão com o saldo projetado do mês e seção com 12 meses em lista e gráfico de barras. Migração V5.
+
 ## v0.4.0 · 2026-12-19 · recorrentes
 
 "Repetir todo mês" em gastos e entradas. As ocorrências aparecem nos meses seguintes e entram no resumo. Selo "Recorrente" na lista, edição deste mês em diante e exclusão de só um mês ou deste em diante. Migração V4.
