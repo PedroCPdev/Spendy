@@ -99,7 +99,25 @@ Não precisa criar tabelas. A API cria tudo na primeira vez que sobe.
 
 ## Keepalive
 
-O plano gratuito do Render desliga a API depois de 15 minutos sem acesso. O workflow `keepalive` chama `/api/ping` e o site a cada 10 minutos para mantê-los acordados.
+O plano gratuito do Render desliga a API depois de 15 minutos sem acesso. Ligar de novo leva cerca de 90 segundos. A API fica acordada das 7h às 22h de Brasília. Fora desse horário ela dorme, e o primeiro acesso espera a partida.
+
+Das 7h às 22h são cerca de 465 horas por mês, dentro das 750 horas gratuitas do Render.
+
+### Pinger principal: cron-job.org
+
+O cron do GitHub Actions atrasa muito: o agendamento de 10 minutos roda a cada 4 ou 5 horas. Por isso quem mantém a API acordada é o [cron-job.org](https://cron-job.org), gratuito.
+
+1. Crie uma conta no cron-job.org e clique em **Create cronjob**.
+2. Em **URL**, use `https://SEU-ENDERECO/api/ping`.
+3. Em **Execution schedule**, escolha **Custom**. Marque os minutos 0, 5, 10, ..., 55 e as horas de 6 a 21.
+4. Em **Advanced**, troque o **Time zone** para `America/Sao_Paulo` e o **Timeout** para 120 segundos.
+5. Salve. Na aba **History**, as chamadas devem responder `200`.
+
+A hora 6 entra para que o ping das 6:55 ligue a API antes das 7h. O último ping, às 21:55, a mantém acordada até cerca de 22:10.
+
+### Reserva: workflow `keepalive`
+
+O workflow chama `/api/ping` e o site a cada 10 minutos no mesmo horário. Ele só ajuda quando o GitHub cumpre o agendamento.
 
 O `/api/ping` não consulta o banco. O Neon continua suspendendo quando ninguém usa, sem gastar a cota de compute.
 
