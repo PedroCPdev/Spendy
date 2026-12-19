@@ -156,7 +156,9 @@ function DeleteBox({ box, name, onClose }: { box: Box; name: string; onClose: ()
         Excluir a caixinha <strong className="text-slate-800">"{name}"</strong>?{' '}
         {count === 0
           ? 'Ela não tem aportes nem resgates.'
-          : `${count === 1 ? 'O movimento dela também será apagado' : `Os ${count} movimentos dela também serão apagados`} e sairão do saldo do mês.`}
+          : count === 1
+            ? 'O movimento dela também será apagado e sairá do saldo do mês.'
+            : `Os ${count} movimentos dela também serão apagados e sairão do saldo do mês.`}
       </p>
       {remove.isError && (
         <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
