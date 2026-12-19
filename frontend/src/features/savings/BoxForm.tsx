@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { Button, Field, inputClass } from '../../components'
+import { Button, Field, SecondaryButton, inputClass } from '../../components'
 import { ApiError } from '../../lib/http'
 import { amountField, parseAmount } from '../finance/amount'
-import { formatRate, useSavings, useSavingsOptions, useUpdateSavings } from './api'
-import type { SavingsOptionId } from './api'
+import { formatRate, useCreateBox, useSavingsOptions, useUpdateBox } from './api'
+import type { Box, SavingsOptionId } from './api'
 
 const schema = z
   .object({
+    name: z.string().max(60, 'Use no máximo 60 caracteres'),
     amount: amountField({ allowZero: true, label: 'o valor guardado' }),
     option: z.string().min(1, 'Escolha o investimento'),
     customRate: z.string(),
@@ -28,47 +28,55 @@ type FormValues = z.infer<typeof schema>
 
 const toText = (value: number | null) => (value ? String(value).replace('.', ',') : '')
 
-export function SavingsForm() {
-  const savings = useSavings()
+/** Cria uma caixinha ou, com `box`, edita a existente. O mês de início é definido pela API. */
+export function BoxForm({
+  box,
+  onDone,
+  onCancel,
+}: {
+  box?: Box
+  onDone: () => void
+  onCancel: () => void
+}) {
   const options = useSavingsOptions()
-  const update = useUpdateSavings()
-  const [saved, setSaved] = useState(false)
+  const create = useCreateBox()
+  const update = useUpdateBox()
   const {
     register,
     handleSubmit,
-    reset,
     watch,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: '', option: '', customRate: '' },
+    defaultValues: box
+      ? {
+          name: box.name ?? '',
+          amount: String(box.amount).replace('.', ','),
+          option: box.option,
+          customRate: toText(box.customRate),
+        }
+      : { name: '', amount: '', option: 'NUBANK_CAIXINHA', customRate: '' },
   })
-
-  useEffect(() => {
-    if (!savings.data) return
-    reset({
-      amount: String(savings.data.amount).replace('.', ','),
-      option: savings.data.option,
-      customRate: toText(savings.data.customRate),
-    })
-  }, [savings.data, reset])
 
   const chosen = options.data?.find((o) => o.id === watch('option'))
 
   const onSubmit = handleSubmit(async (values) => {
-    setSaved(false)
-    const custom = values.option === 'CUSTOM'
+    const input = {
+      name: values.name.trim() || null,
+      amount: parseAmount(values.amount) ?? 0,
+      option: values.option as SavingsOptionId,
+      customRate: values.option === 'CUSTOM' ? parseAmount(values.customRate) : null,
+    }
     try {
-      await update.mutateAsync({
-        amount: parseAmount(values.amount) ?? 0,
-        option: values.option as SavingsOptionId,
-        customRate: custom ? parseAmount(values.customRate) : null,
-      })
-      setSaved(true)
+      if (box) await update.mutateAsync({ id: box.id, ...input })
+      else await create.mutateAsync(input)
+      onDone()
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
-      const field = (['amount', 'option', 'customRate'] as const).find((f) => error.fieldErrors[f])
+      const field = (['name', 'amount', 'option', 'customRate'] as const).find(
+        (f) => error.fieldErrors[f],
+      )
       setError(field ?? 'amount', {
         message: field ? error.fieldErrors[field] : error.message,
       })
@@ -79,27 +87,36 @@ export function SavingsForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      aria-label="Configuração do guardado"
+      aria-label={box ? 'Editar caixinha' : 'Nova caixinha'}
       className="space-y-4"
     >
-      <h3 className="text-sm font-semibold text-slate-900">Onde rende</h3>
-      <Field label="Já tinha guardado (R$)" htmlFor="savings-amount" error={errors.amount?.message}>
+      <Field label="Nome (opcional)" htmlFor="box-name" error={errors.name?.message}>
         <input
-          id="savings-amount"
+          id="box-name"
+          placeholder="Reserva de emergência"
+          className={inputClass}
+          aria-invalid={!!errors.name}
+          {...register('name')}
+        />
+      </Field>
+      <Field label="Já tinha guardado (R$)" htmlFor="box-amount" error={errors.amount?.message}>
+        <input
+          id="box-amount"
           inputMode="decimal"
+          placeholder="0,00"
           className={inputClass}
           aria-invalid={!!errors.amount}
           {...register('amount')}
         />
       </Field>
-      <Field label="Investimento" htmlFor="savings-option" error={errors.option?.message}>
+      <Field label="Investimento" htmlFor="box-option" error={errors.option?.message}>
         <select
-          id="savings-option"
+          id="box-option"
           className={inputClass}
           aria-invalid={!!errors.option}
           {...register('option')}
         >
-          {!options.data && <option value="">Carregando...</option>}
+          {!options.data && <option value="NUBANK_CAIXINHA">Carregando...</option>}
           {options.data?.map((o) => (
             <option key={o.id} value={o.id}>
               {o.annualRate === null ? o.label : `${o.label} · ${formatRate(o.annualRate, true)}`}
@@ -109,9 +126,9 @@ export function SavingsForm() {
         {chosen && <p className="text-xs text-slate-500">{chosen.description}</p>}
       </Field>
       {watch('option') === 'CUSTOM' && (
-        <Field label="Taxa ao ano (%)" htmlFor="savings-rate" error={errors.customRate?.message}>
+        <Field label="Taxa ao ano (%)" htmlFor="box-rate" error={errors.customRate?.message}>
           <input
-            id="savings-rate"
+            id="box-rate"
             inputMode="decimal"
             placeholder="12,5"
             className={inputClass}
@@ -124,14 +141,14 @@ export function SavingsForm() {
         Taxas brutas estimadas para 2027 (Focus de 14/12/2026: Selic de 13,75% caindo para 13%). Sem
         imposto de renda.
       </p>
-      {saved && (
-        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
-          Configuração salva.
-        </p>
-      )}
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? 'Salvando...' : 'Salvar configuração'}
-      </Button>
+      <div className="flex gap-2">
+        <SecondaryButton type="button" className="flex-1" onClick={onCancel}>
+          Cancelar
+        </SecondaryButton>
+        <Button type="submit" className="flex-1" disabled={isSubmitting}>
+          {isSubmitting ? 'Salvando...' : box ? 'Salvar' : 'Adicionar'}
+        </Button>
+      </div>
     </form>
   )
 }

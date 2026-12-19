@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { formatMoney } from '../../lib/money'
-import { formatRate } from './api'
-import type { Savings, SavingsOption } from './api'
-import { firstMonth, project } from './projection'
-import type { ProjectedMonth } from './projection'
+import { boxLabel, formatRate } from './api'
+import type { Box, SavingsOption } from './api'
+import { boxColor } from './colors'
+import { projectTotal } from './projection'
+import type { TotalMonth } from './projection'
 
 /** "2027-01" → "jan/27". */
 function shortMonth(month: string): string {
@@ -16,10 +17,20 @@ const WIDTH = 600
 const HEIGHT = 180
 
 /**
- * Barras em SVG esticado (preserveAspectRatio="none") para ocupar a largura no celular;
- * os meses ficam em HTML embaixo, para o texto não deformar. No celular, só um mês sim, outro não.
+ * Barras empilhadas em SVG esticado (preserveAspectRatio="none") para ocupar a largura no celular:
+ * cada barra é o total do mês e cada pedaço uma caixinha, na cor da lista. Os meses ficam em HTML
+ * embaixo, para o texto não deformar; no celular, só um mês sim, outro não. A legenda mostra o
+ * saldo de cada caixinha no mês tocado (ou no último).
  */
-function SavingsBars({ rows, month }: { rows: ProjectedMonth[]; month: string }) {
+function SavingsBars({
+  rows,
+  month,
+  names,
+}: {
+  rows: TotalMonth[]
+  month: string
+  names: string[]
+}) {
   const [hovered, setHovered] = useState<number | null>(null)
   const max = Math.max(...rows.map((r) => r.balance), 1)
   const slot = WIDTH / rows.length
@@ -33,6 +44,23 @@ function SavingsBars({ rows, month }: { rows: ProjectedMonth[]; month: string })
           {formatMoney(shown.balance)}
         </strong>
       </p>
+      {names.length > 1 && (
+        <ul
+          aria-label="Caixinhas no mês"
+          className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600"
+        >
+          {names.map((name, i) => (
+            <li key={i} className="flex min-w-0 items-center gap-1.5">
+              <span
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: boxColor(i) }}
+              />
+              <span className="truncate">{name}</span>
+              <span className="tabular-nums text-slate-900">{formatMoney(shown.boxes[i])}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <svg
         role="img"
         aria-label="Gráfico do guardado mês a mês"
@@ -42,26 +70,33 @@ function SavingsBars({ rows, month }: { rows: ProjectedMonth[]; month: string })
         onMouseLeave={() => setHovered(null)}
       >
         {rows.map((row, i) => {
-          const height = (row.balance / max) * (HEIGHT - 4)
-          const current = row.month === month
+          const active = row.month === month || hovered === i
+          let top = HEIGHT
           return (
-            <rect
+            <g
               key={row.month}
               data-testid="savings-bar"
-              x={i * slot + slot * 0.15}
-              y={HEIGHT - height}
-              width={slot * 0.7}
-              height={height}
+              data-height={(row.balance / max) * (HEIGHT - 4)}
+              opacity={active ? 1 : 0.65}
               onMouseEnter={() => setHovered(i)}
               onClick={() => setHovered(i)}
-              className={
-                current || hovered === i
-                  ? 'fill-emerald-600 dark:fill-emerald-400'
-                  : 'fill-emerald-400/70 dark:fill-emerald-500/60'
-              }
             >
               <title>{`${shortMonth(row.month)}: ${formatMoney(row.balance)}`}</title>
-            </rect>
+              {row.boxes.map((value, b) => {
+                const height = (Math.max(value, 0) / max) * (HEIGHT - 4)
+                top -= height
+                return (
+                  <rect
+                    key={b}
+                    x={i * slot + slot * 0.15}
+                    y={top}
+                    width={slot * 0.7}
+                    height={height}
+                    fill={boxColor(b)}
+                  />
+                )
+              })}
+            </g>
           )
         })}
       </svg>
@@ -80,36 +115,37 @@ function SavingsBars({ rows, month }: { rows: ProjectedMonth[]; month: string })
 }
 
 export function SavingsSection({
-  savings,
+  boxes,
   options,
   month,
 }: {
-  savings: Savings
+  boxes: Box[]
   options: SavingsOption[] | undefined
   month: string
 }) {
-  const empty = firstMonth(savings) === null
-  const label = options?.find((o) => o.id === savings.option)?.label ?? 'Taxa própria'
-  const rows = empty ? [] : project(savings, month, 12)
+  const rows = projectTotal(boxes, month, 12)
+  const names = boxes.map((b) => boxLabel(b, options))
+  const single = boxes.length === 1 ? boxes[0] : null
 
   return (
     <section aria-labelledby="savings" className="rounded-xl border border-slate-200 bg-card p-5">
       <h2 id="savings" className="text-sm font-semibold text-slate-900">
         Guardado
       </h2>
-      {empty ? (
+      {rows.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">
-          Informe quanto você tem guardado ou registre um aporte em Novo › Guardado.
+          Informe quanto você tem guardado: adicione uma caixinha em Novo › Guardado.
         </p>
       ) : (
         <>
           <p className="mt-1 text-xs text-slate-500">
-            {label}
-            {savings.annualRate !== null && ` · ${formatRate(savings.annualRate)}`}
+            {single
+              ? `${names[0]}${single.annualRate !== null ? ` · ${formatRate(single.annualRate)}` : ''}`
+              : `Total de ${boxes.length} caixinhas`}
             {' · valores brutos'}
           </p>
           <div className="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[3fr_2fr]">
-            <SavingsBars rows={rows} month={month} />
+            <SavingsBars rows={rows} month={month} names={names} />
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-slate-500">

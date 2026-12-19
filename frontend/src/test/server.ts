@@ -80,14 +80,22 @@ export const savingsOptions = [
   { id: 'CUSTOM', label: 'Outro', description: 'Taxa digitada por você', annualRate: null },
 ]
 
-/** Padrão: nada guardado, como a API responde para quem nunca salvou. */
-export const savings = {
-  amount: 0,
-  option: 'NUBANK_CAIXINHA',
-  customRate: null,
-  annualRate: 13.3,
-  startMonth: '2026-12',
-  movements: [] as { id: string; type: 'DEPOSIT' | 'WITHDRAWAL'; amount: number; date: string }[],
+/** Padrão: nenhuma caixinha, como a API responde para quem nunca criou uma. */
+export const boxes: object[] = []
+
+/** Caixinha de exemplo para os testes montarem a lista. */
+export function box(fields: object = {}) {
+  return {
+    id: 'b1',
+    name: null,
+    amount: 0,
+    option: 'NUBANK_CAIXINHA',
+    customRate: null,
+    annualRate: 13.3,
+    startMonth: '2026-12',
+    movements: [],
+    ...fields,
+  }
 }
 
 export const defaultHandlers = [
@@ -95,7 +103,7 @@ export const defaultHandlers = [
   http.get(`${API}/api/categories`, () => HttpResponse.json(categories)),
   http.get(`${API}/api/summary`, () => HttpResponse.json(summary)),
   http.get(`${API}/api/transactions`, () => HttpResponse.json(transactions)),
-  http.get(`${API}/api/savings`, () => HttpResponse.json(savings)),
+  http.get(`${API}/api/savings/boxes`, () => HttpResponse.json(boxes)),
   http.get(`${API}/api/savings/options`, () => HttpResponse.json(savingsOptions)),
   http.post(`${API}/api/me/logout`, () => new HttpResponse(null, { status: 204 })),
 ]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanceAt, monthlyRate, project } from './projection'
+import { balanceAt, monthlyRate, project, projectTotal, totalAt } from './projection'
 
 const plan = { amount: 2000, annualRate: 12, startMonth: '2026-12', movements: [] }
 const r = monthlyRate(12)
@@ -51,5 +51,41 @@ describe('projeção do guardado', () => {
   it('GUA-10: sem valor nem movimento não há projeção', () => {
     expect(project({ ...plan, amount: 0 }, '2026-12', 12)).toEqual([])
     expect(balanceAt({ ...plan, amount: 0 }, '2026-12')).toBe(0)
+  })
+})
+
+describe('projeção somando caixinhas', () => {
+  const turbo = { amount: 5000, annualRate: 12, startMonth: '2026-12', movements: [] }
+  const nubank = { amount: 10000, annualRate: 12, startMonth: '2026-12', movements: [] }
+
+  it('GUA-23: total no fim do mês é a soma dos saldos de cada caixinha', () => {
+    expect(totalAt([turbo, nubank], '2026-12')).toBe(15000)
+    expect(totalAt([turbo, nubank], '2027-12')).toBeCloseTo(16800, 6)
+    expect(totalAt([], '2026-12')).toBe(0)
+  })
+
+  it('GUA-24: caixinhas que começam em meses diferentes ficam alinhadas no primeiro mês', () => {
+    const later = { ...nubank, startMonth: '2027-02', movements: [deposit(100, '2027-03-01')] }
+    const rows = projectTotal([turbo, later], '2026-06', 12)
+    expect(rows).toHaveLength(12)
+    expect(rows[0]).toMatchObject({
+      month: '2026-12',
+      moved: 5000,
+      balance: 5000,
+      boxes: [5000, 0],
+    })
+    expect(rows[2].month).toBe('2027-02')
+    expect(rows[2].boxes[1]).toBe(10000)
+    expect(rows[2].moved).toBe(10000)
+    expect(rows[3].boxes[1]).toBeCloseTo(10000 * (1 + r) + 100, 6)
+    for (const row of rows) expect(row.balance).toBeCloseTo(row.boxes[0] + row.boxes[1], 6)
+    expect(rows[3].interest).toBeCloseTo((rows[2].boxes[0] + 10000) * r, 6)
+  })
+
+  it('GUA-24: a partir do mês escolhido quando ele vem depois do primeiro', () => {
+    const rows = projectTotal([turbo, nubank], '2027-03', 12)
+    expect(rows[0].month).toBe('2027-03')
+    expect(rows[0].balance).toBeCloseTo(totalAt([turbo, nubank], '2027-03'), 6)
+    expect(projectTotal([{ ...turbo, amount: 0 }], '2026-12', 12)).toEqual([])
   })
 })

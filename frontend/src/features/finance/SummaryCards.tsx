@@ -3,7 +3,7 @@ import type { MonthlySummary } from './api'
 
 type Card = { label: string; value: number; tone: string; hint?: string; wide?: boolean }
 
-/** `saved`: saldo projetado do guardado no fim do mês. O líquido movimentado no mês vem em `summary.saved`. */
+/** `saved`: soma dos saldos projetados das caixinhas no fim do mês. O líquido movimentado no mês vem em `summary.saved`. */
 export function SummaryCards({ summary, saved }: { summary: MonthlySummary; saved?: number }) {
   const negative = summary.balance < 0
   const cards: Card[] = [

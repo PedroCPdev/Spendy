@@ -12,8 +12,8 @@ import type { PanelTab } from './SidePanel'
 import { SummaryCards } from './SummaryCards'
 import { TransactionList } from './TransactionList'
 import { ThemeToggle } from '../theme/ThemeToggle'
-import { useSavings, useSavingsOptions } from '../savings/api'
-import { balanceAt } from '../savings/projection'
+import { useBoxes, useSavingsOptions } from '../savings/api'
+import { totalAt } from '../savings/projection'
 import { SavingsSection } from '../savings/SavingsSection'
 
 export function Dashboard() {
@@ -25,7 +25,7 @@ export function Dashboard() {
   const summary = useSummary(month)
   const transactions = useTransactions(month)
   // Falha no guardado não esconde o mês: o cartão e a seção só somem.
-  const savings = useSavings()
+  const savings = useBoxes()
   const savingsOptions = useSavingsOptions()
 
   const [creatingCategory, setCreatingCategory] = useState(false)
@@ -155,10 +155,10 @@ export function Dashboard() {
           <>
             <SummaryCards
               summary={summary.data}
-              saved={savings.data && balanceAt(savings.data, month)}
+              saved={savings.data && totalAt(savings.data, month)}
             />
             {savings.data && (
-              <SavingsSection savings={savings.data} options={savingsOptions.data} month={month} />
+              <SavingsSection boxes={savings.data} options={savingsOptions.data} month={month} />
             )}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_3fr]">
               <CategoryBreakdown items={summary.data.byCategory} />

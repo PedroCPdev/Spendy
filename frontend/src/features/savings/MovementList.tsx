@@ -5,7 +5,8 @@ import type { Movement } from './api'
 /** "2026-12-19" → "19/12/2026". */
 const dateLabel = (iso: string) => iso.split('-').reverse().join('/')
 
-export function MovementList({ items }: { items: Movement[] }) {
+/** Movimentos de todas as caixinhas, cada um com o nome da sua. */
+export function MovementList({ items, names }: { items: Movement[]; names: Map<string, string> }) {
   const remove = useDeleteMovement()
   if (items.length === 0)
     return <p className="text-sm text-slate-500">Nenhum aporte ou resgate ainda.</p>
@@ -14,6 +15,7 @@ export function MovementList({ items }: { items: Movement[] }) {
     <ul aria-label="Movimentos do guardado" className="divide-y divide-slate-100">
       {items.map((m) => {
         const deposit = m.type === 'DEPOSIT'
+        const box = names.get(m.boxId) ?? 'Caixinha'
         const name = `${deposit ? 'aporte' : 'resgate'} de ${formatMoney(m.amount)} em ${dateLabel(m.date)}`
         return (
           <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -21,7 +23,9 @@ export function MovementList({ items }: { items: Movement[] }) {
               <span className="block font-medium text-slate-700">
                 {deposit ? 'Aporte' : 'Resgate'}
               </span>
-              <span className="block text-xs text-slate-500">{dateLabel(m.date)}</span>
+              <span className="block truncate text-xs text-slate-500">
+                {box} · {dateLabel(m.date)}
+              </span>
             </span>
             <span className="flex items-center gap-2">
               <span

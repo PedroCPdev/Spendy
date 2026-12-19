@@ -14,12 +14,15 @@ const optionId = z.enum([
 
 const movementSchema = z.object({
   id: z.string(),
+  boxId: z.string(),
   type: z.enum(['DEPOSIT', 'WITHDRAWAL']),
   amount: z.number(),
   date: z.string(),
 })
 
-const savingsSchema = z.object({
+const boxSchema = z.object({
+  id: z.string(),
+  name: z.string().nullable(),
   amount: z.number(),
   option: optionId,
   customRate: z.number().nullable(),
@@ -36,26 +39,27 @@ const optionSchema = z.object({
 })
 
 export type SavingsOptionId = z.infer<typeof optionId>
-export type Savings = z.infer<typeof savingsSchema>
+export type Box = z.infer<typeof boxSchema>
 export type Movement = z.infer<typeof movementSchema>
 export type NewMovement = Omit<Movement, 'id'>
 export type SavingsOption = z.infer<typeof optionSchema>
 
-export type SavingsInput = {
+export type BoxInput = {
+  name: string | null
   amount: number
   option: SavingsOptionId
   customRate: number | null
 }
 
 const keys = {
-  savings: ['savings'] as const,
+  boxes: ['savings', 'boxes'] as const,
   options: ['savings', 'options'] as const,
 }
 
-export function useSavings() {
+export function useBoxes() {
   return useQuery({
-    queryKey: keys.savings,
-    queryFn: () => http('/api/savings', { schema: savingsSchema }),
+    queryKey: keys.boxes,
+    queryFn: () => http('/api/savings/boxes', { schema: z.array(boxSchema) }),
   })
 }
 
@@ -68,35 +72,56 @@ export function useSavingsOptions() {
   })
 }
 
-export function useUpdateSavings() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: SavingsInput) =>
-      http('/api/savings', { method: 'PUT', body: input, schema: savingsSchema }),
-    onSuccess: (saved) => queryClient.setQueryData(keys.savings, saved),
-  })
-}
-
-/** Movimento muda o guardado e o saldo do mês: invalida os dois. */
-function useInvalidateMovements() {
+/** Caixinha e movimento mudam o guardado e o saldo do mês: invalida os dois. */
+function useInvalidateSavings() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all(
-      [keys.savings, ['summary']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      [keys.boxes, ['summary']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     )
 }
 
-export function useAddMovement() {
-  const invalidate = useInvalidateMovements()
+export function useCreateBox() {
+  const invalidate = useInvalidateSavings()
   return useMutation({
-    mutationFn: (input: NewMovement) =>
-      http('/api/savings/movements', { method: 'POST', body: input, schema: movementSchema }),
+    mutationFn: (input: BoxInput) =>
+      http('/api/savings/boxes', { method: 'POST', body: input, schema: boxSchema }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUpdateBox() {
+  const invalidate = useInvalidateSavings()
+  return useMutation({
+    mutationFn: ({ id, ...input }: BoxInput & { id: string }) =>
+      http(`/api/savings/boxes/${id}`, { method: 'PUT', body: input, schema: boxSchema }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteBox() {
+  const invalidate = useInvalidateSavings()
+  return useMutation({
+    mutationFn: (id: string) => http(`/api/savings/boxes/${id}`, { method: 'DELETE' }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useAddMovement() {
+  const invalidate = useInvalidateSavings()
+  return useMutation({
+    mutationFn: ({ boxId, ...input }: NewMovement) =>
+      http(`/api/savings/boxes/${boxId}/movements`, {
+        method: 'POST',
+        body: input,
+        schema: movementSchema,
+      }),
     onSuccess: invalidate,
   })
 }
 
 export function useDeleteMovement() {
-  const invalidate = useInvalidateMovements()
+  const invalidate = useInvalidateSavings()
   return useMutation({
     mutationFn: (id: string) => http(`/api/savings/movements/${id}`, { method: 'DELETE' }),
     onSuccess: invalidate,
@@ -107,4 +132,10 @@ export function useDeleteMovement() {
 export function formatRate(rate: number, short = false): string {
   const value = rate.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   return `${value}% ${short ? 'a.a.' : 'ao ano'}`
+}
+
+/** Nome da caixinha ou, sem nome, o do investimento. */
+export function boxLabel(box: Box, options: SavingsOption[] | undefined): string {
+  if (box.name) return box.name
+  return options?.find((o) => o.id === box.option)?.label ?? 'Caixinha'
 }

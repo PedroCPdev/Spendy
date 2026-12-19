@@ -7,9 +7,10 @@ import { ApiError } from '../../lib/http'
 import { formatMoney, todayIso } from '../../lib/money'
 import { amountField, parseAmount } from '../finance/amount'
 import { useAddMovement } from './api'
-import type { Movement } from './api'
+import type { Box, Movement } from './api'
 
 const schema = z.object({
+  boxId: z.string().min(1, 'Escolha a caixinha'),
   amount: amountField({ allowZero: false, label: 'o valor' }),
   date: z.string().min(1, 'Informe a data'),
 })
@@ -20,8 +21,8 @@ const TYPES: { id: Movement['type']; label: string }[] = [
   { id: 'WITHDRAWAL', label: 'Resgate' },
 ]
 
-/** Aporte põe dinheiro na caixinha e tira do saldo do mês; resgate faz o contrário. */
-export function MovementForm() {
+/** Aporte põe dinheiro na caixinha escolhida e tira do saldo do mês; resgate faz o contrário. */
+export function MovementForm({ boxes, names }: { boxes: Box[]; names: Map<string, string> }) {
   const add = useAddMovement()
   const [type, setType] = useState<Movement['type']>('DEPOSIT')
   const [done, setDone] = useState<string | null>(null)
@@ -33,7 +34,7 @@ export function MovementForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { amount: '', date: todayIso() },
+    defaultValues: { boxId: boxes[0]?.id ?? '', amount: '', date: todayIso() },
   })
 
   const deposit = type === 'DEPOSIT'
@@ -42,9 +43,11 @@ export function MovementForm() {
     setDone(null)
     const amount = parseAmount(values.amount) ?? 0
     try {
-      await add.mutateAsync({ type, amount, date: values.date })
-      reset({ amount: '', date: values.date })
-      setDone(`${deposit ? 'Aporte' : 'Resgate'} de ${formatMoney(amount)} registrado.`)
+      await add.mutateAsync({ boxId: values.boxId, type, amount, date: values.date })
+      reset({ boxId: values.boxId, amount: '', date: values.date })
+      setDone(
+        `${deposit ? 'Aporte' : 'Resgate'} de ${formatMoney(amount)} registrado em ${names.get(values.boxId)}.`,
+      )
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
       setError(error.fieldErrors.date ? 'date' : 'amount', {
@@ -73,6 +76,20 @@ export function MovementForm() {
           </button>
         ))}
       </div>
+      <Field label="Caixinha" htmlFor="movement-box" error={errors.boxId?.message}>
+        <select
+          id="movement-box"
+          className={inputClass}
+          aria-invalid={!!errors.boxId}
+          {...register('boxId')}
+        >
+          {boxes.map((b) => (
+            <option key={b.id} value={b.id}>
+              {names.get(b.id)}
+            </option>
+          ))}
+        </select>
+      </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Valor (R$)" htmlFor="movement-amount" error={errors.amount?.message}>
           <input
