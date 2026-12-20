@@ -27,11 +27,11 @@ describe('categorias personalizadas', () => {
     const form = await openCategoryTab()
 
     await userEvent.type(within(form).getByLabelText('Nome'), 'Academia')
-    await userEvent.click(within(form).getByRole('button', { name: 'Cor #8b5cf6' }))
+    await userEvent.click(within(form).getByRole('button', { name: 'Cor #9592c7' }))
     await userEvent.click(within(form).getByRole('button', { name: 'Criar categoria' }))
 
     expect(await screen.findByText('Categoria "Academia" criada.')).toBeInTheDocument()
-    expect(body).toEqual({ type: 'EXPENSE', name: 'Academia', color: '#8b5cf6' })
+    expect(body).toEqual({ type: 'EXPENSE', name: 'Academia', color: '#9592c7' })
     const mine = screen.getByRole('region', { name: 'Minhas categorias' })
     expect(await within(mine).findByText('Academia')).toBeInTheDocument()
 

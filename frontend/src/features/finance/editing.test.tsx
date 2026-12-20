@@ -53,11 +53,11 @@ describe('editar e excluir categoria', () => {
 
     await userEvent.clear(name)
     await userEvent.type(name, 'Cachorro')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Cor #10b981' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cor #9caf78' }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(api.bodies).toEqual([{ name: 'Cachorro', color: '#10b981' }])
+    expect(api.bodies).toEqual([{ name: 'Cachorro', color: '#9caf78' }])
     expect(await within(mine).findByText('Cachorro')).toBeInTheDocument()
   })
 
@@ -195,7 +195,7 @@ describe('criar categoria sem trocar de aba', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Criar categoria' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(api.bodies).toEqual([{ type: 'EXPENSE', name: 'Veterinário', color: '#ef4444' }])
+    expect(api.bodies).toEqual([{ type: 'EXPENSE', name: 'Veterinário', color: '#c9707a' }])
     expect(screen.getByRole('tab', { name: 'Gasto' })).toHaveAttribute('aria-selected', 'true')
     expect(within(form).getByLabelText('Descrição')).toHaveValue('Ração')
     expect(within(form).getByLabelText('Valor (R$)')).toHaveValue('89,90')

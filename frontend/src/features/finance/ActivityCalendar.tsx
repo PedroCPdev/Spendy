@@ -3,8 +3,14 @@ import { dayLabel, formatMoney } from '../../lib/money'
 import type { Transaction } from './api'
 
 const LEVELS = ['bg-slate-100', 'bg-blue-200', 'bg-blue-400', 'bg-blue-600', 'bg-blue-800']
-/** Número do dia legível sobre cada tom: escuro nos claros, branco nos escuros. */
-const LEVEL_TEXT = ['text-slate-700', 'text-blue-900', 'text-white', 'text-white', 'text-white']
+/** Número do dia legível sobre cada tom: os azuis pastel levam texto escuro, só o mais forte leva branco. */
+const LEVEL_TEXT = [
+  'text-slate-700',
+  'text-blue-900',
+  'text-blue-900',
+  'text-blue-900',
+  'text-white',
+]
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
 type Day = { date: string; day: number; count: number; spent: number; level: number }

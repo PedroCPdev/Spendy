@@ -20,7 +20,8 @@ Controle de gastos do mês. Você informa o salário e lança gastos e entradas 
 | Guardado | Uma ou mais caixinhas, cada uma com nome opcional, quanto já tinha guardado e onde rende: Caixinha Nubank, Caixinha Turbo Nubank, Tesouro Selic, CDB 110% do CDI, LCI/LCA 90% do CDI, Poupança ou outra taxa digitada. Taxas brutas estimadas para 2027 (Focus de 14/12/2026). A aba lista as caixinhas com o saldo do mês, edita e exclui (com confirmação, porque apaga os movimentos dela). Aportes e resgates escolhem a caixinha e têm valor e data: o aporte sai do saldo do mês e o resgate volta para ele. O cartão "Guardado" mostra o total de todas as caixinhas no fim do mês exibido e quanto entrou no mês; abaixo dos cartões, 12 meses do total com movimentado, rendimento e saldo em lista e em barras empilhadas, uma cor por caixinha. |
 | Categorias | 9 de gasto e 5 de entrada prontas. Você cria outras com nome e cor (12 cores prontas ou qualquer outra), e edita ou exclui as suas. Listas em ordem alfabética. Ao excluir, os lançamentos dela passam para "Outros". |
 | Atalhos | Formulários no menu lateral (abas Gasto, Entrada, Salário, Guardado e Categoria) e no botão "Novo". "+ Nova categoria" e "Novo › Categoria" abrem uma caixa, sem perder o lançamento que está sendo digitado. |
-| Modo escuro | Botão de lua/sol no topo do painel e na tela de login. A escolha fica salva no aparelho. Sem escolha, segue o tema do sistema. |
+| Visual | Tema xadrez apagado: fundo creme, botões ameixa, gastos em framboesa, entradas em verde sálvia e cantos arredondados. Categorias prontas e cores sugeridas de categoria e caixinha nos mesmos tons apagados. |
+| Modo escuro | Botão de lua/sol no topo do painel e na tela de login, com fundo marrom ameixa escuro. A escolha fica salva no aparelho. Sem escolha, segue o tema do sistema. |
 | Celular | Telas a partir de 320px sem rolagem lateral. No celular, "Novo" abre os formulários numa folha que sobe do rodapé, e as caixas ocupam a largura da tela. |
 | Segurança | Senhas com BCrypt e token JWT de 7 dias. "Sair" invalida o token em todos os aparelhos. Limite de 5 senhas erradas por minuto e 5 cadastros por hora por IP. Cadastro só para e-mails liberados (fechado se a lista estiver vazia). Content-Security-Policy no front liberando só a API. |
 
@@ -59,6 +60,7 @@ docs/       imagens do README e guia de publicação
 
 | Data | Mudança |
 | --- | --- |
+| 20/12/2026 | Tema xadrez apagado: cores de pouca saturação (creme, ameixa, framboesa, sálvia, azul acinzentado), cantos mais arredondados e cores sugeridas novas. A migração V8 troca as cores fortes das categorias prontas e das sugeridas antigas; cores escolhidas livremente ficam como estão. |
 | 19/12/2026 | Várias caixinhas no guardado: guardar em mais de um lugar ao mesmo tempo, cada caixinha com saldo próprio, aporte e resgate na caixinha escolhida, total no cartão e barras empilhadas por caixinha na projeção. A reserva que já existia vira a primeira caixinha. |
 | 19/12/2026 | Dinheiro guardado: aba e menu "Guardado", aportes e resgates que saem e voltam para o saldo do mês, escolha do investimento de renda fixa, cartão com o saldo do mês e projeção de 12 meses em lista e gráfico de barras. |
 | 19/12/2026 | Lançamentos recorrentes: "Repetir todo mês" no formulário, selo "Recorrente" na lista e exclusão de só um mês ou deste em diante. |

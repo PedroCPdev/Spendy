@@ -1,17 +1,17 @@
 export type TransactionType = 'INCOME' | 'EXPENSE'
 
-/** Cores prontas no formulário de categoria; o seletor livre aceita qualquer outra. */
+/** Cores prontas nos tons do xadrez apagado no formulário de categoria; o seletor livre aceita qualquer outra. */
 export const COLOR_PRESETS = [
-  '#ef4444',
-  '#f97316',
-  '#f59e0b',
-  '#84cc16',
-  '#10b981',
-  '#14b8a6',
-  '#0ea5e9',
-  '#6366f1',
-  '#8b5cf6',
-  '#d946ef',
-  '#ec4899',
-  '#64748b',
+  '#c9707a',
+  '#d4895f',
+  '#d6b05c',
+  '#e2d58b',
+  '#9caf78',
+  '#7a9a72',
+  '#7fa6a2',
+  '#7c99bf',
+  '#9592c7',
+  '#9a76a6',
+  '#c97b98',
+  '#a39486',
 ]
