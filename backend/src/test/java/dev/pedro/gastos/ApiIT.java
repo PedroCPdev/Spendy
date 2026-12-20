@@ -179,7 +179,7 @@ class ApiIT {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].categoryId").value(CAT.get("COMIDA")))
                 .andExpect(jsonPath("$[0].categoryName").value("Comida"))
-                .andExpect(jsonPath("$[0].categoryColor").value("#f97316"))
+                .andExpect(jsonPath("$[0].categoryColor").value("#d4895f"))
                 .andExpect(jsonPath("$[0].amount").value(35.90));
     }
 
@@ -342,7 +342,7 @@ class ApiIT {
         mvc.perform(auth(get("/api/summary").param("month", "2026-12"), token))
                 .andExpect(jsonPath("$.byCategory[0].name").value("Pet"))
                 .andExpect(jsonPath("$.byCategory[0].color").value("#ff8800"))
-                .andExpect(jsonPath("$.byCategory[1].color").value("#f97316"));
+                .andExpect(jsonPath("$.byCategory[1].color").value("#d4895f"));
     }
 
     @Test
